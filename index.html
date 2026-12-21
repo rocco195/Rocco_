@@ -1,194 +1,328 @@
 
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ROCCO | ورود و ثبت‌نام</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #30204e, #090910 65%);
-      color: white;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 390px;
-      padding: 32px 25px;
-      background: #171522;
-      border: 1px solid #7046a8;
-      border-radius: 20px;
-      box-shadow: 0 0 35px #7736bd40;
-    }
-    .logo {
-      text-align: center;
-      font-size: 35px;
-      font-weight: bold;
-      color: #bd8aff;
-      letter-spacing: 3px;
-    }
-    h2 { text-align: center; }
-    input {
-      width: 100%;
-      padding: 14px;
-      margin: 9px 0;
-      border: 1px solid #49405e;
-      border-radius: 9px;
-      background: #242132;
-      color: white;
-      font-size: 15px;
-    }
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 9px;
-      background: linear-gradient(90deg,#7041b5,#a45ce4);
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .switch {
-      text-align: center;
-      color: #c69bff;
-      cursor: pointer;
-      margin-top: 20px;
-    }
-    #message {
-      text-align: center;
-      color: #d7baff;
-      font-size: 13px;
-      line-height: 1.8;
-    }
-    #home { display: none; text-align: center; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROCCO | Gang Community</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#090812;
+  --panel:#100e1b;
+  --panel2:#171326;
+  --purple:#9147ff;
+  --purple2:#b77aff;
+  --text:#f5efff;
+  --muted:#9189a5;
+  --border:#29213c;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;overflow:hidden;
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+#auth{
+ min-height:100vh;display:flex;align-items:center;justify-content:center;
+ padding:20px;background:
+ radial-gradient(circle at 50% 10%,#4d247c55,transparent 45%),
+ linear-gradient(135deg,#080710,#171024);
+}
+.auth-card{
+ width:100%;max-width:390px;padding:35px;
+ background:#141020;border:1px solid #56357b;
+ border-radius:20px;box-shadow:0 0 55px #913cff22;
+}
+.logo{text-align:center;font-size:35px;font-weight:900;color:#bd8aff;letter-spacing:3px}
+.sub{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 25px}
+.auth-card h2{text-align:center;font-size:20px}
+.auth-card input{
+ width:100%;padding:14px;margin:8px 0;background:#211a30;
+ border:1px solid #403354;border-radius:9px;color:white;outline:none;
+}
+.auth-card input:focus{border-color:var(--purple)}
+.primary{
+ width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;
+ color:white;font-weight:bold;background:linear-gradient(90deg,#7132cb,#aa62ff);
+}
+.switch{text-align:center;color:#c79aff;cursor:pointer;font-size:13px;margin-top:20px}
+#message{text-align:center;color:#e2caff;font-size:12px;line-height:1.8}
+#app{display:none;height:100vh}
+.layout{height:100%;display:flex}
+.servers{
+ width:70px;background:#090811;border-left:1px solid var(--border);
+ display:flex;align-items:center;flex-direction:column;padding:13px 8px;gap:12px;
+}
+.server{
+ width:48px;height:48px;border-radius:17px;background:#211932;
+ display:grid;place-items:center;color:#cba2ff;font-weight:bold;
+ cursor:pointer;font-size:17px;border:1px solid #382650;
+}
+.server.active{background:var(--purple);color:white;border-radius:14px}
+.sidebar{
+ width:245px;background:var(--panel);border-left:1px solid var(--border);
+ display:flex;flex-direction:column;
+}
+.server-title{
+ padding:22px 16px;border-bottom:1px solid var(--border);
+ font-weight:bold;color:#d7b9ff;font-size:17px;
+}
+.section{padding:18px 14px 5px;color:#81758f;font-size:11px}
+.channel{
+ padding:11px 13px;margin:3px 9px;border-radius:7px;
+ color:#aaa0bd;cursor:pointer;font-size:13px;
+}
+.channel:hover,.channel.active{background:#2b1e40;color:#fff}
+.channel span{color:#ad77ff;margin-left:7px;font-size:17px}
+.profile{
+ margin-top:auto;padding:13px;background:#0d0b16;
+ display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);
+}
+.avatar{
+ width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#702bc0,#c07aff);
+ display:grid;place-items:center;font-weight:bold;
+}
+.profile-name{font-size:12px;flex:1;overflow:hidden}
+.profile small{color:#8d829e}
+.logout{background:none;border:0;color:#b99aff;font-size:18px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:#0d0b15}
+.topbar{
+ height:65px;display:flex;align-items:center;padding:0 22px;
+ border-bottom:1px solid var(--border);font-weight:bold;
+}
+.topbar span{color:#ad75ff;margin-left:9px}
+.chat{flex:1;overflow:auto;padding:25px}
+.welcome{
+ margin:20px auto;max-width:650px;padding:30px;text-align:center;
+ border:1px solid #38234e;border-radius:16px;
+ background:linear-gradient(135deg,#1c132b,#110e1b);
+}
+.welcome h2{color:#c99bff}
+.welcome p{color:#a99bbd;font-size:13px;line-height:2}
+.message{
+ display:flex;gap:12px;margin:18px 0;align-items:flex-start;
+}
+.message .avatar{flex-shrink:0}
+.message-body{min-width:0}
+.message-name{font-size:13px;font-weight:bold;color:#d7b7ff}
+.message-text{font-size:13px;color:#e0d9ea;margin-top:7px;overflow-wrap:anywhere}
+.chatbar{
+ padding:14px 20px;border-top:1px solid var(--border);
+}
+.chatbar-inner{
+ display:flex;gap:10px;background:#1b1628;padding:7px;border-radius:10px;
+}
+.chatbar input{
+ flex:1;min-width:0;background:none;border:0;outline:none;color:white;padding:8px;
+}
+.send{
+ border:0;border-radius:8px;background:var(--purple);color:white;padding:10px 18px;
+}
+.members{
+ width:190px;background:#100e19;border-right:1px solid var(--border);
+ padding:20px 12px;overflow:auto;
+}
+.members-title{font-size:11px;color:#877b96;margin:8px 5px 15px}
+.member{display:flex;align-items:center;gap:9px;padding:9px 4px;font-size:12px;color:#c5bbd2}
+.dot{width:8px;height:8px;border-radius:50%;background:#55d98a}
+.voice-info{padding:18px;margin:15px 10px;background:#1a1427;border-radius:10px}
+.voice-info h3{font-size:13px;color:#c99bff}
+.voice-info p{font-size:11px;color:#a99bbd;line-height:1.8}
+.voice-btn{width:100%;border:1px solid #7546a4;background:#382052;color:white;border-radius:8px;padding:10px}
+.mobile-menu{display:none;background:none;color:white;border:0;font-size:22px;margin-left:12px}
+@media(max-width:850px){
+ .members{display:none}
+}
+@media(max-width:600px){
+ .servers{width:55px;padding:10px 5px}
+ .server{width:40px;height:40px}
+ .sidebar{width:165px}
+ .server-title{font-size:14px;padding:18px 10px}
+ .channel{font-size:11px;padding:11px 8px}
+ .chat{padding:12px}
+ .topbar{height:58px;padding:0 12px}
+ .welcome{padding:18px}
+ .chatbar{padding:10px}
+}
+</style>
 </head>
-
 <body>
-  <div class="card">
-    <div class="logo">✦ ROCCO</div>
 
-    <section id="auth">
-      <h2 id="heading">ساخت حساب کاربری</h2>
+<section id="auth">
+ <div class="auth-card">
+  <div class="logo">✦ ROCCO</div>
+  <div class="sub">YOUR GANG · YOUR COMMUNITY</div>
+  <h2 id="authTitle">ساخت حساب کاربری</h2>
+  <input id="username" placeholder="نام کاربری">
+  <input id="email" type="email" placeholder="ایمیل">
+  <input id="password" type="password" placeholder="رمز عبور">
+  <button class="primary" id="authButton" onclick="submitAuth()">ثبت‌نام</button>
+  <div class="switch" id="switch" onclick="toggleMode()">حساب داری؟ وارد شو</div>
+  <p id="message"></p>
+ </div>
+</section>
 
-      <input id="username" placeholder="نام کاربری">
-      <input id="email" type="email" placeholder="ایمیل">
-      <input id="password" type="password" placeholder="رمز عبور">
+<section id="app">
+ <div class="layout">
+  <aside class="servers">
+   <div class="server active">R</div>
+   <div class="server">+</div>
+   <div class="server">⚙</div>
+  </aside>
 
-      <button id="submitBtn" onclick="submitAuth()">ثبت‌نام</button>
-      <p class="switch" onclick="toggleMode()" id="switchText">
-        قبلاً حساب ساخته‌ای؟ ورود
-      </p>
-      <p id="message"></p>
-    </section>
+  <aside class="sidebar">
+   <div class="server-title">✦ ROCCO</div>
 
-    <section id="home">
-      <h2>به ROCCO خوش آمدی!</h2>
-      <p id="welcome"></p>
-      <p>حساب کاربری تو با موفقیت وارد شد.</p>
-      <button onclick="logout()">خروج از حساب</button>
-    </section>
-  </div>
+   <div class="section">کانال‌های متنی</div>
+   <div class="channel active" onclick="selectChannel('general','عمومی')"><span>#</span> عمومی</div>
+   <div class="channel" onclick="selectChannel('announcements','اطلاعیه‌ها')"><span>#</span> اطلاعیه‌ها</div>
+   <div class="channel" onclick="selectChannel('management-chat','مدیریت')"><span>#</span> مدیریت</div>
+
+   <div class="section">کانال‌های صوتی</div>
+   <div class="channel"><span>♫</span> عمومی</div>
+   <div class="channel"><span>♫</span> مدیریت</div>
+   <div class="channel"><span>♫</span> جلسه</div>
+
+   <div class="voice-info">
+    <h3>♫ کانال صوتی</h3>
+    <p>برای ورود به گفت‌وگوی صوتی، اتصال LiveKit در مرحله بعد فعال می‌شود.</p>
+    <button class="voice-btn" onclick="alert('اتصال ویس هنوز در حال راه‌اندازی است.')">اتصال به ویس</button>
+   </div>
+
+   <div class="profile">
+    <div class="avatar" id="myAvatar">R</div>
+    <div class="profile-name"><b id="myName">کاربر</b><br><small>آنلاین</small></div>
+    <button class="logout" onclick="logout()">↪</button>
+   </div>
+  </aside>
+
+  <main class="main">
+   <header class="topbar"><span>#</span><b id="channelTitle">عمومی</b></header>
+   <div class="chat" id="chat">
+    <div class="welcome">
+     <div class="logo">✦ ROCCO</div>
+     <h2>به اجتماع ROCCO خوش آمدی</h2>
+     <p>اینجا مرکز ارتباط اعضای گروه است.<br>پیامت را در کانال عمومی بنویس!</p>
+    </div>
+   </div>
+   <div class="chatbar">
+    <div class="chatbar-inner">
+     <input id="chatInput" placeholder="پیامت را بنویس..." onkeydown="if(event.key==='Enter')sendMessage()">
+     <button class="send" onclick="sendMessage()">ارسال</button>
+    </div>
+   </div>
+  </main>
+
+  <aside class="members">
+   <div class="members-title">اعضای آنلاین — ۱</div>
+   <div class="member"><div class="dot"></div><span id="memberName">کاربر</span></div>
+  </aside>
+ </div>
+</section>
 
 <script>
-const SUPABASE_URL = "https://dhkehfgvoowrekrkjssa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_YP7l-Nd7wuVceG2-rtzvqw_-N3U2jXy";
+const SUPABASE_URL="https://dhkehfgvoowrekrkjssa.supabase.co";
+const SUPABASE_KEY="sb_publishable_YP7l-Nd7wuVceG2-rtzvqw_-N3U2jXy";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let signup=true;
+let currentUser=null;
+let currentChannel="general";
 
-let isSignup = true;
-
-function toggleMode() {
-  isSignup = !isSignup;
-  document.getElementById("heading").textContent =
-    isSignup ? "ساخت حساب کاربری" : "ورود به ROCCO";
-  document.getElementById("submitBtn").textContent =
-    isSignup ? "ثبت‌نام" : "ورود";
-  document.getElementById("username").style.display =
-    isSignup ? "block" : "none";
-  document.getElementById("switchText").textContent =
-    isSignup ? "قبلاً حساب ساخته‌ای؟ ورود" : "حساب نداری؟ ثبت‌نام";
-  document.getElementById("message").textContent = "";
+function toggleMode(){
+ signup=!signup;
+ document.getElementById("authTitle").textContent=signup?"ساخت حساب کاربری":"ورود به ROCCO";
+ document.getElementById("authButton").textContent=signup?"ثبت‌نام":"ورود";
+ document.getElementById("username").style.display=signup?"block":"none";
+ document.getElementById("switch").textContent=signup?"حساب داری؟ وارد شو":"حساب نداری؟ ثبت‌نام کن";
+ document.getElementById("message").textContent="";
 }
 
-async function submitAuth() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const username = document.getElementById("username").value.trim();
-  const message = document.getElementById("message");
-
-  message.textContent = "لطفاً صبر کن...";
-
-  try {
-    let result;
-
-    if (isSignup) {
-      if (!username) throw new Error("نام کاربری را وارد کن.");
-
-      result = await client.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { username }
-        }
-      });
-    } else {
-      result = await client.auth.signInWithPassword({
-        email,
-        password
-      });
-    }
-
-    if (result.error) throw result.error;
-
-    if (isSignup && !result.data.session) {
-      message.textContent =
-        "حساب ساخته شد! ایمیلت را برای تأیید بررسی کن، سپس وارد شو.";
-      return;
-    }
-
-    showHome(result.data.user);
-  } catch (error) {
-    message.textContent = error.message || "خطا در ورود یا ثبت‌نام";
+async function submitAuth(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const username=document.getElementById("username").value.trim();
+ const msg=document.getElementById("message");
+ msg.textContent="در حال اتصال...";
+ try{
+  let result;
+  if(signup){
+   if(!username)throw new Error("نام کاربری را وارد کن.");
+   result=await db.auth.signUp({email,password,options:{data:{username}}});
+  }else{
+   result=await db.auth.signInWithPassword({email,password});
   }
+  if(result.error)throw result.error;
+  if(signup&&!result.data.session){
+   msg.textContent="حساب ساخته شد. حالا وارد شو.";
+   return;
+  }
+  openApp(result.data.user);
+ }catch(e){msg.textContent=e.message||"خطا رخ داد";}
 }
 
-function showHome(user) {
-  document.getElementById("auth").style.display = "none";
-  document.getElementById("home").style.display = "block";
-
-  const username =
-    user.user_metadata?.username || user.email;
-
-  document.getElementById("welcome").textContent =
-    "سلام " + username;
+function openApp(user){
+ currentUser=user;
+ const name=user.user_metadata?.username||user.email.split("@")[0];
+ document.getElementById("auth").style.display="none";
+ document.getElementById("app").style.display="block";
+ document.getElementById("myName").textContent=name;
+ document.getElementById("memberName").textContent=name;
+ document.getElementById("myAvatar").textContent=name.charAt(0).toUpperCase();
+ loadMessages();
 }
 
-async function logout() {
-  await client.auth.signOut();
-  location.reload();
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
 }
 
-async function checkSession() {
-  const { data } = await client.auth.getSession();
-  if (data.session) showHome(data.session.user);
+async function checkUser(){
+ const {data}=await db.auth.getSession();
+ if(data.session)openApp(data.session.user);
+}
+checkUser();
+
+function selectChannel(channel,title){
+ currentChannel=channel;
+ document.getElementById("channelTitle").textContent=title;
+ document.querySelectorAll(".channel").forEach(el=>el.classList.remove("active"));
+ event.currentTarget.classList.add("active");
+ loadMessages();
 }
 
-checkSession();
+async function loadMessages(){
+ const chat=document.getElementById("chat");
+ chat.innerHTML='<div class="welcome"><h2>✦ '+document.getElementById("channelTitle").textContent+'</h2><p>به این کانال خوش آمدی.</p></div>';
+}
+
+function sendMessage(){
+ const input=document.getElementById("chatInput");
+ const value=input.value.trim();
+ if(!value)return;
+ const name=currentUser?.user_metadata?.username||"کاربر";
+ const msg=document.createElement("div");
+ msg.className="message";
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent=name.charAt(0).toUpperCase();
+ const body=document.createElement("div");
+ body.className="message-body";
+ const sender=document.createElement("div");
+ sender.className="message-name";
+ sender.textContent=name;
+ const content=document.createElement("div");
+ content.className="message-text";
+ content.textContent=value;
+ body.append(sender,content);
+ msg.append(avatar,body);
+ document.getElementById("chat").append(msg);
+ input.value="";
+ document.getElementById("chat").scrollTop=document.getElementById("chat").scrollHeight;
+}
 </script>
 </body>
 </html>
