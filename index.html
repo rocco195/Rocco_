@@ -8,469 +8,338 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-:root{--bg:#0d0a13;--panel:#15111e;--panel2:#1d1729;--line:#332442;--purple:#9147ff}
-body{margin:0;background:var(--bg);color:#eee;font-family:Tahoma,Arial}
+body{margin:0;background:#101014;color:#eee;font-family:Tahoma,Arial}
 button,input{font:inherit}
-button{cursor:pointer}
-#auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#49216c,#0b0912 65%)}
-.authbox{width:100%;max-width:390px;padding:30px;background:#171222;border:1px solid #674092;border-radius:18px;box-shadow:0 0 45px #873cff30}
-.logo{text-align:center;font-size:32px;font-weight:bold;color:#c59aff;letter-spacing:3px}
-.subtitle{text-align:center;color:#92869f;font-size:12px;margin:12px 0 25px}
-.authbox h2{text-align:center}
-.authbox input{width:100%;padding:14px;margin:8px 0;border-radius:9px;border:1px solid #443552;background:#211a2d;color:white;outline:none}
-.primary{width:100%;padding:13px;border:0;border-radius:9px;background:linear-gradient(90deg,#7134c8,#a55cff);color:white;font-weight:bold;margin-top:10px}
-.switch{text-align:center;color:#c49aff;cursor:pointer;font-size:13px;margin-top:18px}
-#authMessage{text-align:center;font-size:12px;color:#d6b9ff;line-height:1.8}
-#app{display:none;height:100dvh;overflow:hidden}
-.layout{height:100%;display:flex}
-.rail{width:65px;background:#08070d;border-left:1px solid var(--line);display:flex;align-items:center;flex-direction:column;gap:12px;padding:12px 7px}
-.railitem{width:46px;height:46px;border-radius:16px;background:#241a32;color:#d5b5ff;display:grid;place-items:center;font-weight:bold;font-size:19px}
-.railitem.active{background:#8742e8;color:white}
-.sidebar{width:235px;background:#12101a;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
-.servername{padding:22px 16px;border-bottom:1px solid var(--line);font-weight:bold;color:#d3adff;font-size:18px}
-.section{font-size:11px;color:#82778e;padding:20px 15px 7px}
-.channel{margin:3px 9px;padding:12px;border-radius:7px;color:#aaa0b6;font-size:13px;cursor:pointer}
-.channel:hover,.channel.active{background:#30203f;color:white}
-.channel b{color:#bd8aff;margin-left:8px}
-.voicebox{margin:14px 10px;padding:13px;background:#20172d;border-radius:10px}
-.voicebox h4{margin:3px 0 8px;color:#cba4ff}
-#voiceStatus{font-size:11px;color:#c7b5d9;line-height:1.8}
-.voice-controls{display:flex;gap:6px;margin-top:9px}
-.voice-controls button{flex:1;padding:9px 4px;border:1px solid #7650a2;border-radius:7px;background:#39234f;color:white;font-size:11px}
-.userbox{margin-top:auto;padding:12px;background:#0c0a12;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px}
-.avatar{width:35px;height:35px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7336c5,#c080ff);font-weight:bold}
-.userinfo{font-size:12px;flex:1;overflow:hidden}
-.userinfo small{color:#8e839b}
-.logout{border:0;background:none;color:#c9a2ff;font-size:19px}
-.main{flex:1;min-width:0;display:flex;flex-direction:column;background:#0e0c14}
-.topbar{height:62px;flex-shrink:0;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;font-weight:bold}
-.topbar span{color:#b47aff;margin-left:10px}
-.chat{flex:1;overflow-y:auto;padding:20px}
-.intro{max-width:650px;margin:10px auto 25px;padding:24px;text-align:center;border:1px solid #39274c;border-radius:15px;background:linear-gradient(135deg,#21152f,#14101e)}
-.intro h2{color:#c89aff}
-.intro p{font-size:12px;color:#a99bb9;line-height:2}
-.message{display:flex;gap:11px;margin:18px 0;align-items:flex-start}
-.messagebody{min-width:0}
-.msgname{font-size:12px;color:#c9a2ff;font-weight:bold}
-.msgtext{font-size:13px;margin-top:7px;line-height:1.8;overflow-wrap:anywhere}
-.msgtime{font-size:10px;color:#71677e;margin-right:8px}
-.chatbar{padding:13px 18px;border-top:1px solid var(--line)}
-.chatinput{display:flex;gap:8px;padding:7px;background:#211a2d;border-radius:10px}
-.chatinput input{flex:1;min-width:0;border:0;outline:0;background:none;color:white;padding:8px}
-.send{border:0;background:#8742e8;color:white;border-radius:8px;padding:10px 17px}
-.members{width:180px;background:#12101a;border-right:1px solid var(--line);padding:18px 12px}
-.membertitle{font-size:11px;color:#93879e;margin:8px 4px 16px}
-.member{display:flex;gap:9px;align-items:center;font-size:12px;padding:8px 3px}
-.online{width:8px;height:8px;border-radius:50%;background:#49d78b}
-.empty{color:#847990;text-align:center;padding:35px 10px;font-size:13px}
-@media(max-width:850px){.members{display:none}}
-@media(max-width:560px){
- .rail{width:49px;padding:9px 4px}.railitem{width:38px;height:38px}
- .sidebar{width:145px}.servername{font-size:14px;padding:18px 9px}
- .channel{font-size:11px;padding:11px 7px}
- .chat{padding:12px}.topbar{height:55px;padding:0 12px}
- .chatbar{padding:9px}.send{padding:9px}
- .voice-controls{flex-direction:column}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.authbox{width:100%;max-width:390px;background:#1b1922;border:1px solid #393044;border-radius:20px;padding:28px;box-shadow:0 0 35px #7c3aed22}
+.logo{text-align:center;font-size:35px;font-weight:bold;color:#b78aff;margin-bottom:10px}
+.subtitle{text-align:center;color:#aaa;margin-bottom:25px}
+input{width:100%;padding:14px;background:#111;border:1px solid #393044;border-radius:10px;color:white;margin:8px 0;outline:none}
+input:focus{border-color:#a855f7}
+.mainbtn{width:100%;padding:13px;border-radius:10px;background:#9333ea;color:white;margin-top:12px}
+.switch{text-align:center;color:#aaa;margin-top:18px;font-size:13px;cursor:pointer}
+#app{height:100dvh;display:flex;overflow:hidden}
+.servers{width:68px;background:#111015;display:flex;align-items:center;flex-direction:column;padding:12px 8px;gap:12px}
+.servericon{width:46px;height:46px;background:#292333;border-radius:16px;display:grid;place-items:center;font-size:20px;color:#c4a0ff}
+.sidebar{width:225px;background:#19171e;display:flex;flex-direction:column}
+.sidehead{padding:20px;border-bottom:1px solid #302b38;font-weight:bold;color:#c4a0ff}
+.section{padding:17px 13px 5px;color:#888;font-size:12px}
+.channel{padding:12px 15px;color:#aaa;cursor:pointer;border-radius:8px;margin:2px 8px}
+.channel:hover,.channel.active{background:#30243e;color:white}
+.userbox{margin-top:auto;padding:13px;background:#211e28;display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:5px}
+.logout{background:#40252d;color:#ff9eae;padding:8px;border-radius:8px}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column;background:#141319}
+.chathead{padding:17px 20px;border-bottom:1px solid #302b38;font-weight:bold;display:flex;justify-content:space-between}
+.messages{flex:1;overflow:auto;padding:20px}
+.msg{margin:12px 0;padding:12px 14px;background:#211e29;border-radius:12px;max-width:85%;overflow-wrap:anywhere}
+.msg b{color:#c4a0ff;font-size:13px}
+.msg p{margin:8px 0 0;white-space:pre-wrap}
+.sendbox{padding:15px;display:flex;gap:8px}
+.sendbox input{margin:0}
+.sendbox button{background:#9333ea;color:white;border-radius:10px;padding:0 18px}
+.voicebox{padding:18px;background:#211e29;margin:18px;border-radius:14px}
+.voicebox button{padding:10px 14px;border-radius:9px;margin:5px;background:#9333ea;color:white}
+.voicebox .leave{background:#742b42}
+.members{width:175px;background:#19171e;padding:18px;border-right:1px solid #302b38}
+.member{padding:10px;color:#aaa;font-size:13px}
+.status{color:#aaa;font-size:12px;margin-top:12px}
+@media(max-width:700px){
+ .members{display:none}
+ .sidebar{width:155px}
+ .servers{width:50px}
+ .servericon{width:36px;height:36px}
+ .sidehead{padding:15px 8px}
+ .messages{padding:12px}
 }
 </style>
 </head>
 <body>
 
-<section id="auth">
+<section id="auth" class="auth">
  <div class="authbox">
   <div class="logo">✦ ROCCO</div>
-  <div class="subtitle">YOUR GANG · YOUR COMMUNITY</div>
-  <h2 id="authTitle">ساخت حساب</h2>
-  <input id="username" placeholder="نام کاربری">
+  <div class="subtitle" id="authTitle">ساخت حساب کاربری</div>
+  <div id="registerFields">
+   <input id="regName" placeholder="نام کاربری">
+  </div>
   <input id="email" type="email" placeholder="ایمیل">
   <input id="password" type="password" placeholder="رمز عبور">
-  <button class="primary" id="authBtn" onclick="submitAuth()">ثبت‌نام</button>
-  <div class="switch" id="switchBtn" onclick="toggleMode()">حساب داری؟ وارد شو</div>
-  <p id="authMessage"></p>
+  <button class="mainbtn" onclick="authenticate()" id="authButton">ثبت نام</button>
+  <div class="switch" onclick="toggleAuth()" id="switchText">حساب داری؟ وارد شو</div>
+  <p id="authError" style="color:#ff879b;font-size:13px"></p>
  </div>
 </section>
 
-<section id="app">
- <div class="layout">
-  <aside class="rail">
-   <div class="railitem active">R</div>
-   <div class="railitem">+</div>
-  </aside>
-
-  <aside class="sidebar">
-   <div class="servername">✦ ROCCO</div>
-
-   <div class="section">کانال‌های متنی</div>
-   <div class="channel active" data-channel="general" onclick="selectChannel('general','عمومی',this)"><b>#</b> عمومی</div>
-   <div class="channel" data-channel="announcements" onclick="selectChannel('announcements','اطلاعیه‌ها',this)"><b>#</b> اطلاعیه‌ها</div>
-   <div class="channel" data-channel="management" onclick="selectChannel('management','مدیریت',this)"><b>#</b> مدیریت</div>
-   <div class="channel" data-channel="fines" onclick="selectChannel('fines','جریمه',this)"><b>#</b> جریمه</div>
-
-   <div class="section">اتاق‌های صوتی</div>
-   <div class="channel" onclick="joinVoice('general','عمومی')"><b>♫</b> عمومی</div>
-   <div class="channel" onclick="joinVoice('management','مدیریت')"><b>♫</b> مدیریت</div>
-   <div class="channel" onclick="joinVoice('meeting','جلسه')"><b>♫</b> جلسه</div>
-
-   <div class="voicebox">
-    <h4>♫ وضعیت ویس</h4>
-    <p id="voiceStatus">هنوز وارد اتاقی نشدی.</p>
-    <div id="voiceControls" style="display:none">
-     <div class="voice-controls">
-      <button id="micBtn" onclick="toggleMic()">🔇 قطع میکروفون</button>
-      <button onclick="leaveVoice()">خروج از اتاق</button>
-     </div>
-    </div>
-   </div>
-
-   <div class="userbox">
-    <div class="avatar" id="myAvatar">R</div>
-    <div class="userinfo"><b id="myName">کاربر</b><br><small>آنلاین</small></div>
-    <button class="logout" onclick="logout()">↪</button>
-   </div>
-  </aside>
-
-  <main class="main">
-   <header class="topbar"><span>#</span><b id="channelTitle">عمومی</b></header>
-   <div class="chat" id="chat">
-    <div class="intro"><div class="logo">✦ ROCCO</div><h2>به ROCCO خوش آمدی</h2><p>اینجا محل گفت‌وگوی اعضای گروه است.</p></div>
-   </div>
-   <div class="chatbar">
-    <div class="chatinput">
-     <input id="messageInput" placeholder="پیامت را بنویس..." maxlength="2000">
-     <button class="send" onclick="sendMessage()">ارسال</button>
-    </div>
-   </div>
-  </main>
-
-  <aside class="members">
-   <div class="membertitle">اعضای آنلاین</div>
-   <div class="member"><div class="online"></div><span id="memberName">کاربر</span></div>
-  </aside>
+<div id="app" class="hidden">
+ <div class="servers">
+  <div class="servericon">✦</div>
+  <div class="servericon">+</div>
  </div>
-</section>
+
+ <aside class="sidebar">
+  <div class="sidehead">✦ ROCCO SERVER</div>
+  <div class="section">کانال‌های متنی</div>
+  <div class="channel active" onclick="selectChannel('general','عمومی')"># عمومی</div>
+  <div class="channel" onclick="selectChannel('announcements','اطلاعیه‌ها')"># اطلاعیه‌ها</div>
+  <div class="channel" onclick="selectChannel('management','مدیریت')"># مدیریت</div>
+  <div class="channel" onclick="selectChannel('fines','جریمه')"># جریمه</div>
+
+  <div class="section">کانال‌های صوتی</div>
+  <div class="channel" onclick="joinVoice('general','عمومی')">🔊 عمومی</div>
+  <div class="channel" onclick="joinVoice('management','مدیریت')">🔊 مدیریت</div>
+  <div class="channel" onclick="joinVoice('meeting','جلسه')">🔊 جلسه</div>
+
+  <div class="userbox">
+   <span id="username">کاربر</span>
+   <button class="logout" onclick="logout()">خروج</button>
+  </div>
+ </aside>
+
+ <main class="chat">
+  <div class="chathead">
+   <span id="channelTitle"># عمومی</span>
+   <span style="color:#999;font-size:12px">ROCCO</span>
+  </div>
+
+  <div id="messages" class="messages"></div>
+
+  <div id="voicebox" class="voicebox hidden">
+   <b id="voiceTitle">اتصال صوتی</b>
+   <div id="voiceStatus" class="status">هنوز متصل نشدی.</div>
+   <button onclick="toggleMic()">🎙 میکروفون</button>
+   <button class="leave" onclick="leaveVoice()">قطع اتصال</button>
+  </div>
+
+  <div class="sendbox">
+   <input id="messageInput" placeholder="پیامت رو بنویس..." onkeydown="if(event.key==='Enter')sendMessage()">
+   <button onclick="sendMessage()">ارسال</button>
+  </div>
+ </main>
+
+ <aside class="members">
+  <b>اعضای سرور</b>
+  <div class="member">🟢 <span id="memberName">کاربر</span></div>
+ </aside>
+</div>
 
 <script>
-const SUPABASE_URL="https://dhkehfgvoowrekrkjssa.supabase.co";
-const SUPABASE_KEY="sb_publishable_YP7l-Nd7wuVceG2-rtzvqw_-N3U2jXy";
-const LIVEKIT_URL="wss://rocco-jnlz7s8q.livekit.cloud";
+const SUPABASE_URL = "https://dhkehfgvoowrekrkjssa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dZQIztxEhVBpR1sR3CAU4A_zbe5Ln6s";
+const LIVEKIT_URL = "wss://rocco-jnlz7s8q.livekit.cloud";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let signup=true;
-let currentUser=null;
-let currentChannel="general";
-let refreshTimer=null;
-let liveRoom=null;
-let micEnabled=false;
-let liveKitModule=null;
-let voiceRoomTitle="";
+let currentUser = null;
+let currentName = "";
+let currentChannel = "general";
+let isRegister = true;
+let liveRoom = null;
+let micEnabled = true;
+let refreshTimer = null;
 
-function toggleMode(){
- signup=!signup;
- document.getElementById("authTitle").textContent=signup?"ساخت حساب":"ورود به ROCCO";
- document.getElementById("authBtn").textContent=signup?"ثبت‌نام":"ورود";
- document.getElementById("username").style.display=signup?"block":"none";
- document.getElementById("switchBtn").textContent=signup?"حساب داری؟ وارد شو":"حساب نداری؟ ثبت‌نام کن";
- document.getElementById("authMessage").textContent="";
+function toggleAuth(){
+ isRegister = !isRegister;
+ document.getElementById("registerFields").classList.toggle("hidden",!isRegister);
+ document.getElementById("authTitle").textContent = isRegister ? "ساخت حساب کاربری" : "ورود به حساب";
+ document.getElementById("authButton").textContent = isRegister ? "ثبت نام" : "ورود";
+ document.getElementById("switchText").textContent = isRegister ? "حساب داری؟ وارد شو" : "حساب نداری؟ ثبت نام کن";
+ document.getElementById("authError").textContent = "";
 }
 
-async function submitAuth(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const username=document.getElementById("username").value.trim();
- const msg=document.getElementById("authMessage");
+async function authenticate(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const errorBox = document.getElementById("authError");
+ errorBox.textContent = "";
 
- if(!email||!password){msg.textContent="ایمیل و رمز عبور را وارد کن.";return}
- if(password.length<6){msg.textContent="رمز عبور باید حداقل ۶ حرف باشد.";return}
+ if(!email || !password){
+  errorBox.textContent = "ایمیل و رمز عبور را وارد کن.";
+  return;
+ }
 
- msg.textContent="در حال بررسی...";
+ let result;
 
- try{
-  let result;
-
-  if(signup){
-   if(!username){msg.textContent="نام کاربری را وارد کن.";return}
-   result=await db.auth.signUp({
-    email,password,options:{data:{username}}
-   });
-  }else{
-   result=await db.auth.signInWithPassword({email,password});
-  }
-
-  if(result.error)throw result.error;
-
-  if(!result.data.session){
-   msg.textContent="حساب ساخته شد. اگر تأیید ایمیل فعال است، ایمیلت را تأیید کن.";
+ if(isRegister){
+  const name = document.getElementById("regName").value.trim();
+  if(!name){
+   errorBox.textContent = "نام کاربری را وارد کن.";
    return;
   }
-
-  openApp(result.data.user);
-
- }catch(e){
-  msg.textContent=e.message||"خطا در ورود";
+  result = await db.auth.signUp({
+   email,password,
+   options:{data:{username:name}}
+  });
+ }else{
+  result = await db.auth.signInWithPassword({email,password});
  }
+
+ if(result.error){
+  errorBox.textContent = result.error.message;
+  return;
+ }
+
+ if(!result.data.session){
+  errorBox.textContent = "حساب ساخته شد. اگر تأیید ایمیل فعال است، ابتدا ایمیلت را تأیید کن.";
+  return;
+ }
+
+ currentName = result.data.user.user_metadata?.username || email.split("@")[0];
+ currentUser = result.data.user;
+ showApp();
 }
 
-function openApp(user){
- currentUser=user;
- const name=user.user_metadata?.username||user.email.split("@")[0];
-
- document.getElementById("auth").style.display="none";
- document.getElementById("app").style.display="block";
- document.getElementById("myName").textContent=name;
- document.getElementById("memberName").textContent=name;
- document.getElementById("myAvatar").textContent=name[0].toUpperCase();
-
- loadMessages();
-
- if(refreshTimer)clearInterval(refreshTimer);
- refreshTimer=setInterval(loadMessages,4000);
+async function showApp(){
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("username").textContent = currentName;
+ document.getElementById("memberName").textContent = currentName;
+ await loadMessages();
+ if(refreshTimer) clearInterval(refreshTimer);
+ refreshTimer = setInterval(loadMessages,4000);
 }
 
 async function logout(){
- if(liveRoom)await leaveVoice();
- if(refreshTimer)clearInterval(refreshTimer);
+ await leaveVoice();
+ if(refreshTimer) clearInterval(refreshTimer);
  await db.auth.signOut();
- location.reload();
+ currentUser = null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
 }
 
-async function selectChannel(channel,title,element){
- currentChannel=channel;
- document.getElementById("channelTitle").textContent=title;
- document.querySelectorAll(".channel[data-channel]").forEach(x=>x.classList.remove("active"));
- element.classList.add("active");
- await loadMessages();
-}
-
-function addMessage(m){
- const wrap=document.createElement("div");
- wrap.className="message";
-
- const avatar=document.createElement("div");
- avatar.className="avatar";
- avatar.textContent=(m.username||"R")[0].toUpperCase();
-
- const body=document.createElement("div");
- body.className="messagebody";
-
- const name=document.createElement("div");
- name.className="msgname";
- name.textContent=m.username||"عضو";
-
- const time=document.createElement("span");
- time.className="msgtime";
- time.textContent=new Date(m.created_at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
- name.appendChild(time);
-
- const text=document.createElement("div");
- text.className="msgtext";
- text.textContent=m.content;
-
- body.append(name,text);
- wrap.append(avatar,body);
- return wrap;
+function selectChannel(channel,title){
+ currentChannel = channel;
+ document.getElementById("channelTitle").textContent = "# " + title;
+ document.getElementById("voicebox").classList.add("hidden");
+ document.querySelectorAll(".channel").forEach(x=>x.classList.remove("active"));
+ event.currentTarget.classList.add("active");
+ loadMessages();
 }
 
 async function loadMessages(){
- if(!currentUser)return;
+ if(!currentUser) return;
 
- const chat=document.getElementById("chat");
-
- const {data,error}=await db.from("rocco_messages")
-  .select("id,username,content,created_at")
+ const {data,error} = await db.from("rocco_messages")
+  .select("*")
   .eq("channel",currentChannel)
   .order("created_at",{ascending:true})
   .limit(100);
 
  if(error){
-  chat.innerHTML="";
-  const warning=document.createElement("div");
-  warning.className="empty";
-  warning.textContent="خطا در دریافت پیام‌ها: "+error.message;
-  chat.append(warning);
+  console.error(error);
   return;
  }
 
- chat.innerHTML="";
+ const box = document.getElementById("messages");
+ box.innerHTML = "";
 
- if(!data.length){
-  const empty=document.createElement("div");
-  empty.className="empty";
-  empty.textContent="هنوز پیامی در این کانال نیست. اولین پیام را بفرست!";
-  chat.append(empty);
- }else{
-  data.forEach(m=>chat.append(addMessage(m)));
- }
+ (data || []).forEach(msg=>{
+  const item = document.createElement("div");
+  item.className = "msg";
 
- chat.scrollTop=chat.scrollHeight;
+  const name = document.createElement("b");
+  name.textContent = msg.username;
+
+  const content = document.createElement("p");
+  content.textContent = msg.content;
+
+  item.append(name,content);
+  box.appendChild(item);
+ });
+
+ box.scrollTop = box.scrollHeight;
 }
 
 async function sendMessage(){
- const input=document.getElementById("messageInput");
- const content=input.value.trim();
+ const input = document.getElementById("messageInput");
+ const content = input.value.trim();
 
- if(!content||!currentUser)return;
+ if(!content || !currentUser) return;
 
- input.disabled=true;
-
- const username=currentUser.user_metadata?.username||currentUser.email.split("@")[0];
-
- const {error}=await db.from("rocco_messages").insert({
+ const {error} = await db.from("rocco_messages").insert({
   channel:currentChannel,
   user_id:currentUser.id,
-  username,
+  username:currentName,
   content
  });
 
- input.disabled=false;
-
  if(error){
-  alert("پیام ارسال نشد: "+error.message);
+  alert("ارسال پیام ناموفق بود: " + error.message);
   return;
  }
 
- input.value="";
+ input.value = "";
  await loadMessages();
- input.focus();
 }
 
-document.getElementById("messageInput").addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
-});
-
-// اتصال واقعی LiveKit
-async function joinVoice(roomName,roomTitle){
- if(!currentUser){
-  alert("ابتدا وارد حساب شو.");
-  return;
- }
-
- if(liveRoom){
-  if(liveRoom.name===roomName)return;
-  await leaveVoice();
- }
-
- const status=document.getElementById("voiceStatus");
- status.textContent="در حال اتصال به "+roomTitle+"...";
-
+async function joinVoice(roomName,title){
  try{
-  if(!liveKitModule){
-   liveKitModule=await import("https://esm.sh/livekit-client@2.15.6");
+  if(!currentUser){
+   alert("ابتدا وارد حساب شو.");
+   return;
   }
 
-  const {Room,RoomEvent}=liveKitModule;
+  if(liveRoom) await leaveVoice();
 
-  const {data,error}=await db.functions.invoke("create-token",{
+  document.getElementById("voicebox").classList.remove("hidden");
+  document.getElementById("voiceTitle").textContent = "🔊 " + title;
+  document.getElementById("voiceStatus").textContent = "در حال اتصال...";
+
+  const {data,error} = await db.functions.invoke("Create-token",{
    body:{room:roomName}
   });
 
-  if(error)throw error;
-  if(!data?.token)throw new Error("توکن دریافت نشد.");
+  if(error) throw new Error(error.message);
+  if(!data || !data.token) throw new Error(data?.error || "توکن دریافت نشد.");
 
-  const room=new Room();
-  liveRoom=room;
-  voiceRoomTitle=roomTitle;
+  const {Room,RoomEvent} = await import("https://esm.sh/livekit-client@2.15.6");
 
-  room.on(RoomEvent.TrackSubscribed,track=>{
-   if(track.kind==="audio"){
-    const audio=track.attach();
-    audio.autoplay=true;
-    audio.style.display="none";
-    document.body.appendChild(audio);
-    audio.play().catch(()=>{});
-   }
+  liveRoom = new Room();
+  liveRoom.on(RoomEvent.Disconnected,()=>{
+   document.getElementById("voiceStatus").textContent = "اتصال قطع شد.";
+   liveRoom = null;
   });
 
-  room.on(RoomEvent.TrackUnsubscribed,track=>{
-   track.detach().forEach(el=>el.remove());
-  });
+  await liveRoom.connect(LIVEKIT_URL,data.token);
+  await liveRoom.localParticipant.setMicrophoneEnabled(true);
+  micEnabled = true;
 
-  room.on(RoomEvent.ParticipantConnected,updateVoiceStatus);
-  room.on(RoomEvent.ParticipantDisconnected,updateVoiceStatus);
-
-  room.on(RoomEvent.Disconnected,()=>{
-   liveRoom=null;
-   micEnabled=false;
-   document.getElementById("voiceControls").style.display="none";
-   document.getElementById("voiceStatus").textContent="اتصال قطع شد.";
-  });
-
-  await room.connect(LIVEKIT_URL,data.token);
-  await room.localParticipant.setMicrophoneEnabled(true);
-
-  micEnabled=true;
-  document.getElementById("voiceControls").style.display="block";
-  document.getElementById("micBtn").textContent="🎙️ قطع میکروفون";
-  updateVoiceStatus();
-
- }catch(e){
-  console.error(e);
-
-  if(liveRoom){
-   try{await liveRoom.disconnect()}catch{}
-   liveRoom=null;
-  }
-
-  document.getElementById("voiceControls").style.display="none";
-  status.textContent="خطا: "+(e.message||"اتصال ناموفق");
-  alert("اتصال ویس انجام نشد: "+(e.message||"خطا"));
+  document.getElementById("voiceStatus").textContent = "متصل شدی به کانال صوتی " + title;
+ }catch(error){
+  console.error(error);
+  document.getElementById("voiceStatus").textContent = "خطا: " + error.message;
+  alert("خطای اتصال ویس: " + error.message);
  }
-}
-
-function updateVoiceStatus(){
- if(!liveRoom)return;
-
- const count=liveRoom.remoteParticipants.size+1;
- document.getElementById("voiceStatus").textContent=
-  "متصل به "+voiceRoomTitle+" | تعداد افراد: "+count;
 }
 
 async function toggleMic(){
- if(!liveRoom)return;
-
- try{
-  await liveRoom.localParticipant.setMicrophoneEnabled(!micEnabled);
-  micEnabled=!micEnabled;
-
-  document.getElementById("micBtn").textContent=
-   micEnabled?"🎙️ قطع میکروفون":"🔇 روشن کردن میکروفون";
-
- }catch(e){
-  alert("خطای میکروفون: "+e.message);
+ if(!liveRoom){
+  alert("ابتدا وارد یک کانال صوتی شو.");
+  return;
  }
+ micEnabled = !micEnabled;
+ await liveRoom.localParticipant.setMicrophoneEnabled(micEnabled);
+ document.getElementById("voiceStatus").textContent =
+  micEnabled ? "میکروفون روشن است." : "میکروفون خاموش است.";
 }
 
 async function leaveVoice(){
  if(liveRoom){
-  const room=liveRoom;
-  liveRoom=null;
-  await room.disconnect();
+  await liveRoom.disconnect();
+  liveRoom = null;
  }
-
- micEnabled=false;
-
- document.getElementById("voiceControls").style.display="none";
- document.getElementById("voiceStatus").textContent="از اتاق خارج شدی.";
-
- document.querySelectorAll("audio").forEach(audio=>{
-  audio.pause();
-  audio.srcObject=null;
-  audio.remove();
- });
+ document.getElementById("voiceStatus").textContent = "اتصال قطع شد.";
 }
 
-async function start(){
- const {data,error}=await db.auth.getSession();
-
- if(error){
-  document.getElementById("authMessage").textContent=error.message;
-  return;
+db.auth.getSession().then(({data})=>{
+ if(data.session){
+  currentUser = data.session.user;
+  currentName = currentUser.user_metadata?.username || currentUser.email.split("@")[0];
+  showApp();
  }
-
- if(data.session)openApp(data.session.user);
-}
-
-start();
+});
 </script>
 </body>
 </html>
