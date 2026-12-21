@@ -1,1 +1,325 @@
 
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROCCO | مدیریت گنگ</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Vazirmatn', sans-serif;
+}
+
+body {
+    background: #08080d;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8%;
+    border-bottom: 1px solid #24202f;
+    background: #0b0a11;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 900;
+    color: #a855f7;
+    letter-spacing: 2px;
+}
+
+nav a {
+    color: #aaa;
+    text-decoration: none;
+    margin: 0 12px;
+    transition: .3s;
+}
+
+nav a:hover {
+    color: #c084fc;
+}
+
+.login-btn {
+    background: #9333ea;
+    color: white;
+    border: none;
+    padding: 11px 24px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.hero {
+    min-height: 570px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    background:
+    radial-gradient(ellipse at center, #351052 0%, #140d20 35%, #08080d 75%);
+}
+
+.hero h1 {
+    font-size: clamp(45px, 9vw, 85px);
+    font-weight: 900;
+    color: #c084fc;
+    text-shadow: 0 0 35px #9333ea;
+}
+
+.hero h2 {
+    font-size: 25px;
+    margin-top: 15px;
+}
+
+.hero p {
+    color: #aaa;
+    max-width: 550px;
+    line-height: 2;
+    margin-top: 15px;
+}
+
+.hero-btn {
+    margin-top: 30px;
+    padding: 14px 35px;
+    background: linear-gradient(90deg, #7e22ce, #a855f7);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 25px #9333ea55;
+}
+
+.features {
+    padding: 65px 8%;
+    text-align: center;
+}
+
+.features h2 {
+    font-size: 30px;
+    margin-bottom: 35px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: #12111b;
+    border: 1px solid #30213f;
+    padding: 30px 20px;
+    border-radius: 15px;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+    border-color: #a855f7;
+    box-shadow: 0 0 20px #9333ea33;
+}
+
+.card .icon {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    margin-bottom: 12px;
+    color: #c084fc;
+}
+
+.card p {
+    color: #999;
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+    border-top: 1px solid #24202f;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000c;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    z-index: 10;
+}
+
+.modal-content {
+    background: #15121e;
+    border: 1px solid #9333ea;
+    padding: 30px;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 15px;
+}
+
+.modal-content h2 {
+    color: #c084fc;
+    margin-bottom: 20px;
+}
+
+.modal-content input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 13px;
+    background: #08080d;
+    border: 1px solid #393044;
+    border-radius: 8px;
+    color: white;
+    outline: none;
+}
+
+.modal-content button {
+    width: 100%;
+    padding: 12px;
+    background: #9333ea;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.close {
+    float: left;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 22px;
+}
+
+@media(max-width: 650px) {
+    header {
+        padding: 0 5%;
+    }
+    nav {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">✦ ROCCO</div>
+
+    <nav>
+        <a href="#">صفحه اصلی</a>
+        <a href="#features">امکانات</a>
+        <a href="#about">درباره ما</a>
+    </nav>
+
+    <button class="login-btn" onclick="openModal()">ورود / ثبت‌نام</button>
+</header>
+
+<section class="hero" id="about">
+    <h1>ROCCO</h1>
+    <h2>مرکز مدیریت گنگ شما</h2>
+
+    <p>
+        یک فضای اختصاصی برای مدیریت اعضا، ارتباط با هم‌تیمی‌ها،
+        اتاق‌های صوتی و مدیریت فعالیت‌های گنگ در سرور FiveM.
+    </p>
+
+    <button class="hero-btn" onclick="openModal()">
+        شروع فعالیت
+    </button>
+</section>
+
+<section class="features" id="features">
+    <h2>امکانات ROCCO</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="icon">💬</div>
+            <h3>چت اختصاصی</h3>
+            <p>ارتباط و گفت‌وگو با اعضای گنگ در محیط اختصاصی.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🎙️</div>
+            <h3>اتاق صوتی</h3>
+            <p>اتاق‌های صوتی برای ارتباط گروهی اعضا.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">👥</div>
+            <h3>مدیریت اعضا</h3>
+            <p>مشاهده اعضا و مدیریت ساختار گنگ.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">💰</div>
+            <h3>مدیریت جریمه‌ها</h3>
+            <p>ثبت و پیگیری جریمه‌های اعضای گنگ.</p>
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    © 2026 ROCCO | تمامی حقوق محفوظ است
+</footer>
+
+<div class="modal" id="loginModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">×</span>
+        <h2>ورود به ROCCO</h2>
+
+        <input type="email" placeholder="ایمیل">
+        <input type="password" placeholder="رمز عبور">
+
+        <button onclick="alert('سیستم ورود هنوز راه‌اندازی نشده است.')">
+            ورود
+        </button>
+
+        <p style="color:#aaa;text-align:center;margin-top:15px;font-size:13px">
+            سیستم ثبت‌نام و ورود در مرحله بعد فعال می‌شود.
+        </p>
+    </div>
+</div>
+
+<script>
+function openModal() {
+    document.getElementById("loginModal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("loginModal").style.display = "none";
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById("loginModal");
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+</script>
+
+</body>
+</html>
