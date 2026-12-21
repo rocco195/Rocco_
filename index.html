@@ -2,217 +2,193 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ROCCO</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROCCO | ورود و ثبت‌نام</title>
 
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Vazirmatn;background:#111019;color:white}
-button,input{font-family:inherit}
-.hidden{display:none!important}
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-/* صفحه ورود */
-.auth{
-min-height:100vh;display:flex;align-items:center;justify-content:center;
-padding:20px;background:radial-gradient(circle at center,#38204e,#111019 65%);
-}
-.auth-box{
-width:100%;max-width:410px;background:#1c1925;
-border:1px solid #49305d;border-radius:18px;padding:35px;
-box-shadow:0 15px 60px #0008;
-}
-.logo{text-align:center;font-size:38px;font-weight:900;color:#bd83f5;margin-bottom:5px}
-.subtitle{text-align:center;color:#aaa;margin-bottom:28px}
-.tabs{display:flex;background:#111019;padding:5px;border-radius:10px;margin-bottom:22px}
-.tabs button{flex:1;border:0;background:none;color:#aaa;padding:10px;cursor:pointer;border-radius:7px}
-.tabs button.active{background:#873bd0;color:white}
-.auth input{
-width:100%;padding:13px;margin-bottom:13px;
-border:1px solid #42374e;background:#111019;color:white;
-border-radius:9px;outline:none;
-}
-.auth input:focus{border-color:#a855f7}
-.submit{
-width:100%;padding:13px;border:0;border-radius:9px;
-background:#9333ea;color:white;font-weight:bold;font-size:15px;cursor:pointer;
-}
-.note{text-align:center;color:#888;font-size:11px;margin-top:20px;line-height:2}
-
-/* محیط اصلی */
-#main{height:100vh;display:flex}
-.servers{width:65px;background:#111016;display:flex;align-items:center;flex-direction:column;padding:13px 0;gap:13px}
-.server{width:45px;height:45px;border-radius:15px;background:#30283b;display:grid;place-items:center;font-size:20px}
-.server.logo{background:#873bd0;font-weight:900}
-.sidebar{width:230px;background:#201d29;display:flex;flex-direction:column}
-.server-head{padding:19px;border-bottom:1px solid #37303f;font-weight:bold}
-.channel-list{padding:15px;flex:1}
-.section{font-size:12px;color:#999;margin:15px 5px 8px}
-.channel{padding:10px;border-radius:7px;color:#aaa;cursor:pointer;font-size:14px}
-.channel:hover,.channel.active{background:#393142;color:white}
-.user{background:#17141f;padding:12px;display:flex;align-items:center;gap:10px}
-.avatar{width:36px;height:36px;border-radius:50%;background:#9147dc;display:grid;place-items:center}
-.user small{display:block;color:#999;font-size:11px}
-.chat{flex:1;background:#292633;display:flex;flex-direction:column;min-width:0}
-.topbar{height:60px;padding:18px;border-bottom:1px solid #403a48;font-weight:bold}
-.chat-body{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-.chat-body h1{font-size:27px;margin-bottom:12px}
-.chat-body p{color:#aaa;line-height:2}
-.message-box{margin:15px;background:#3a3443;padding:13px;border-radius:10px;display:flex;gap:10px}
-.message-box input{flex:1;min-width:0;background:none;border:0;outline:none;color:white}
-.message-box button{background:#9333ea;color:white;border:0;padding:8px 13px;border-radius:7px}
-.members{width:190px;background:#201d29;padding:18px}
-.members h4{font-size:12px;color:#999;margin:12px 0}
-.member{padding:9px 0;color:#ccc;font-size:13px}
-@media(max-width:750px){.members{display:none}.sidebar{width:175px}}
-@media(max-width:420px){.servers{width:50px}.sidebar{width:145px}.server-head{padding:16px 8px;font-size:13px}.channel{font-size:12px;padding:9px 5px}}
-</style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #30204e, #090910 65%);
+      color: white;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      padding: 32px 25px;
+      background: #171522;
+      border: 1px solid #7046a8;
+      border-radius: 20px;
+      box-shadow: 0 0 35px #7736bd40;
+    }
+    .logo {
+      text-align: center;
+      font-size: 35px;
+      font-weight: bold;
+      color: #bd8aff;
+      letter-spacing: 3px;
+    }
+    h2 { text-align: center; }
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 9px 0;
+      border: 1px solid #49405e;
+      border-radius: 9px;
+      background: #242132;
+      color: white;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(90deg,#7041b5,#a45ce4);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .switch {
+      text-align: center;
+      color: #c69bff;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    #message {
+      text-align: center;
+      color: #d7baff;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    #home { display: none; text-align: center; }
+  </style>
 </head>
 
 <body>
+  <div class="card">
+    <div class="logo">✦ ROCCO</div>
 
-<!-- ثبت نام و ورود -->
-<section class="auth" id="auth">
-<div class="auth-box">
-<div class="logo">✦ ROCCO</div>
-<div class="subtitle">به دنیای گنگ خودت خوش آمدی</div>
+    <section id="auth">
+      <h2 id="heading">ساخت حساب کاربری</h2>
 
-<div class="tabs">
-<button id="registerTab" class="active" onclick="setMode('register')">ثبت نام</button>
-<button id="loginTab" onclick="setMode('login')">ورود</button>
-</div>
+      <input id="username" placeholder="نام کاربری">
+      <input id="email" type="email" placeholder="ایمیل">
+      <input id="password" type="password" placeholder="رمز عبور">
 
-<form id="authForm">
-<input id="username" placeholder="نام کاربری" required>
-<input id="email" type="email" placeholder="ایمیل" required>
-<input id="password" type="password" placeholder="رمز عبور" required minlength="6">
-<button class="submit" id="submitButton">ساخت حساب کاربری</button>
-</form>
+      <button id="submitBtn" onclick="submitAuth()">ثبت‌نام</button>
+      <p class="switch" onclick="toggleMode()" id="switchText">
+        قبلاً حساب ساخته‌ای؟ ورود
+      </p>
+      <p id="message"></p>
+    </section>
 
-<div class="note">ROCCO GANG MANAGEMENT<br>محیط اختصاصی مدیریت گنگ FiveM</div>
-</div>
-</section>
-
-<!-- صفحه اصلی -->
-<div id="main" class="hidden">
-
-<aside class="servers">
-<div class="server logo">R</div>
-<div class="server">🏴</div>
-<div class="server">🎮</div>
-<div class="server">＋</div>
-</aside>
-
-<aside class="sidebar">
-<div class="server-head">✦ ROCCO GANG</div>
-<div class="channel-list">
-<div class="section">کانال‌های متنی</div>
-<div class="channel active" onclick="changeChannel(this,'عمومی')"># عمومی</div>
-<div class="channel" onclick="changeChannel(this,'اطلاعیه‌ها')"># اطلاعیه‌ها</div>
-<div class="channel" onclick="changeChannel(this,'گفت‌وگو')"># گفت‌وگو</div>
-<div class="channel" onclick="changeChannel(this,'مدیریت')"># مدیریت</div>
-<div class="section">کانال‌های صوتی</div>
-<div class="channel" onclick="changeChannel(this,'اتاق اصلی')">🔊 اتاق اصلی</div>
-<div class="channel" onclick="changeChannel(this,'جلسه گنگ')">🔊 جلسه گنگ</div>
-<div class="section">مدیریت گنگ</div>
-<div class="channel" onclick="changeChannel(this,'اعضا')">👥 اعضا</div>
-<div class="channel" onclick="changeChannel(this,'جریمه‌ها')">💰 جریمه‌ها</div>
-</div>
-<div class="user">
-<div class="avatar">R</div>
-<div><b id="displayName">کاربر</b><small>آنلاین</small></div>
-</div>
-</aside>
-
-<main class="chat">
-<div class="topbar"># <span id="channelTitle">عمومی</span></div>
-<div class="chat-body">
-<div>
-<h1 id="welcomeTitle">به ROCCO خوش آمدی!</h1>
-<p id="welcomeText">مرکز ارتباط و مدیریت گنگ شما.</p>
-</div>
-</div>
-<div class="message-box">
-<input id="message" placeholder="ارسال پیام...">
-<button onclick="sendMessage()">ارسال</button>
-</div>
-</main>
-
-<aside class="members">
-<h4>اعضای آنلاین</h4>
-<div class="member">🟢 رهبر گنگ</div>
-<div class="member">🟢 عضو اول</div>
-<div class="member">🟢 عضو دوم</div>
-</aside>
-
-</div>
+    <section id="home">
+      <h2>به ROCCO خوش آمدی!</h2>
+      <p id="welcome"></p>
+      <p>حساب کاربری تو با موفقیت وارد شد.</p>
+      <button onclick="logout()">خروج از حساب</button>
+    </section>
+  </div>
 
 <script>
-let mode='register';
+const SUPABASE_URL = "https://dhkehfgvoowrekrkjssa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YP7l-Nd7wuVceG2-rtzvqw_-N3U2jXy";
 
-function setMode(value){
-mode=value;
-document.getElementById('registerTab').classList.toggle('active',value==='register');
-document.getElementById('loginTab').classList.toggle('active',value==='login');
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-document.getElementById('username').classList.toggle('hidden',value==='login');
-document.getElementById('username').required=value==='register';
+let isSignup = true;
 
-document.getElementById('submitButton').innerText=
-value==='register'?'ساخت حساب کاربری':'ورود به حساب';
+function toggleMode() {
+  isSignup = !isSignup;
+  document.getElementById("heading").textContent =
+    isSignup ? "ساخت حساب کاربری" : "ورود به ROCCO";
+  document.getElementById("submitBtn").textContent =
+    isSignup ? "ثبت‌نام" : "ورود";
+  document.getElementById("username").style.display =
+    isSignup ? "block" : "none";
+  document.getElementById("switchText").textContent =
+    isSignup ? "قبلاً حساب ساخته‌ای؟ ورود" : "حساب نداری؟ ثبت‌نام";
+  document.getElementById("message").textContent = "";
 }
 
-document.getElementById('authForm').addEventListener('submit',function(e){
-e.preventDefault();
+async function submitAuth() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const username = document.getElementById("username").value.trim();
+  const message = document.getElementById("message");
 
-const email=document.getElementById('email').value.trim();
-const password=document.getElementById('password').value;
-const username=document.getElementById('username').value.trim();
+  message.textContent = "لطفاً صبر کن...";
 
-let users=JSON.parse(localStorage.getItem('roccoUsers')||'[]');
+  try {
+    let result;
 
-if(mode==='register'){
-if(users.some(u=>u.email===email)){
-alert('این ایمیل قبلاً ثبت شده است.');
-return;
-}
-users.push({email,password,username});
-localStorage.setItem('roccoUsers',JSON.stringify(users));
-localStorage.setItem('roccoCurrent',username);
-}else{
-let user=users.find(u=>u.email===email&&u.password===password);
-if(!user){
-alert('ایمیل یا رمز عبور اشتباه است.');
-return;
-}
-localStorage.setItem('roccoCurrent',user.username);
-}
+    if (isSignup) {
+      if (!username) throw new Error("نام کاربری را وارد کن.");
 
-showMain();
-});
+      result = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username }
+        }
+      });
+    } else {
+      result = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+    }
 
-function showMain(){
-let name=localStorage.getItem('roccoCurrent');
-if(!name)return;
-document.getElementById('displayName').innerText=name;
-document.getElementById('auth').classList.add('hidden');
-document.getElementById('main').classList.remove('hidden');
-}
+    if (result.error) throw result.error;
 
-function changeChannel(element,name){
-document.querySelectorAll('.channel').forEach(x=>x.classList.remove('active'));
-element.classList.add('active');
-document.getElementById('channelTitle').innerText=name;
-document.getElementById('welcomeTitle').innerText=name;
-document.getElementById('welcomeText').innerText='بخش '+name+' انتخاب شد.';
+    if (isSignup && !result.data.session) {
+      message.textContent =
+        "حساب ساخته شد! ایمیلت را برای تأیید بررسی کن، سپس وارد شو.";
+      return;
+    }
+
+    showHome(result.data.user);
+  } catch (error) {
+    message.textContent = error.message || "خطا در ورود یا ثبت‌نام";
+  }
 }
 
-function sendMessage(){
-alert('سیستم چت واقعی هنوز راه‌اندازی نشده است.');
+function showHome(user) {
+  document.getElementById("auth").style.display = "none";
+  document.getElementById("home").style.display = "block";
+
+  const username =
+    user.user_metadata?.username || user.email;
+
+  document.getElementById("welcome").textContent =
+    "سلام " + username;
 }
 
-if(localStorage.getItem('roccoCurrent'))showMain();
+async function logout() {
+  await client.auth.signOut();
+  location.reload();
+}
+
+async function checkSession() {
+  const { data } = await client.auth.getSession();
+  if (data.session) showHome(data.session.user);
+}
+
+checkSession();
 </script>
 </body>
 </html>
