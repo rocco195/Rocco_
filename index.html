@@ -3,22 +3,21 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROCCO</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROCCO | Community</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b0912;color:#eee;font-family:Tahoma,Arial,sans-serif}
+:root{--bg:#0d0a13;--panel:#15111e;--panel2:#1d1729;--line:#332442;--purple:#9147ff}
+body{margin:0;background:var(--bg);color:#eee;font-family:Tahoma,Arial}
 button,input{font:inherit}
 button{cursor:pointer}
-:root{--purple:#9147ff;--panel:#15111f;--line:#30243e}
 #auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#49216c,#0b0912 65%)}
 .authbox{width:100%;max-width:390px;padding:30px;background:#171222;border:1px solid #674092;border-radius:18px;box-shadow:0 0 45px #873cff30}
 .logo{text-align:center;font-size:32px;font-weight:bold;color:#c59aff;letter-spacing:3px}
 .subtitle{text-align:center;color:#92869f;font-size:12px;margin:12px 0 25px}
 .authbox h2{text-align:center}
 .authbox input{width:100%;padding:14px;margin:8px 0;border-radius:9px;border:1px solid #443552;background:#211a2d;color:white;outline:none}
-.authbox input:focus{border-color:#a56aff}
 .primary{width:100%;padding:13px;border:0;border-radius:9px;background:linear-gradient(90deg,#7134c8,#a55cff);color:white;font-weight:bold;margin-top:10px}
 .switch{text-align:center;color:#c49aff;cursor:pointer;font-size:13px;margin-top:18px}
 #authMessage{text-align:center;font-size:12px;color:#d6b9ff;line-height:1.8}
@@ -26,21 +25,18 @@ button{cursor:pointer}
 .layout{height:100%;display:flex}
 .rail{width:65px;background:#08070d;border-left:1px solid var(--line);display:flex;align-items:center;flex-direction:column;gap:12px;padding:12px 7px}
 .railitem{width:46px;height:46px;border-radius:16px;background:#241a32;color:#d5b5ff;display:grid;place-items:center;font-weight:bold;font-size:19px}
-.railitem.active{background:#8742e8;color:white;border-radius:13px}
-.sidebar{width:235px;background:#12101a;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.railitem.active{background:#8742e8;color:white}
+.sidebar{width:235px;background:#12101a;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
 .servername{padding:22px 16px;border-bottom:1px solid var(--line);font-weight:bold;color:#d3adff;font-size:18px}
 .section{font-size:11px;color:#82778e;padding:20px 15px 7px}
 .channel{margin:3px 9px;padding:12px;border-radius:7px;color:#aaa0b6;font-size:13px;cursor:pointer}
 .channel:hover,.channel.active{background:#30203f;color:white}
 .channel b{color:#bd8aff;margin-left:8px}
-.voicebox{margin:18px 10px;padding:13px;background:#20172d;border-radius:10px}
+.voicebox{margin:14px 10px;padding:13px;background:#20172d;border-radius:10px}
 .voicebox h4{margin:3px 0 8px;color:#cba4ff}
-.voicebox p{font-size:11px;color:#a89ab8;line-height:1.8}
-.voicebox button{width:100%;padding:9px;border:1px solid #7650a2;border-radius:7px;background:#39234f;color:white}
-.voice-controls{display:flex;gap:6px;margin-top:8px}
-.voice-controls button{flex:1;padding:8px;font-size:11px}
-#voiceStatus{font-size:11px;color:#cba4ff;line-height:1.8}
-#voicePanel{margin-top:8px}
+#voiceStatus{font-size:11px;color:#c7b5d9;line-height:1.8}
+.voice-controls{display:flex;gap:6px;margin-top:9px}
+.voice-controls button{flex:1;padding:9px 4px;border:1px solid #7650a2;border-radius:7px;background:#39234f;color:white;font-size:11px}
 .userbox{margin-top:auto;padding:12px;background:#0c0a12;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px}
 .avatar{width:35px;height:35px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7336c5,#c080ff);font-weight:bold}
 .userinfo{font-size:12px;flex:1;overflow:hidden}
@@ -69,16 +65,11 @@ button{cursor:pointer}
 .empty{color:#847990;text-align:center;padding:35px 10px;font-size:13px}
 @media(max-width:850px){.members{display:none}}
 @media(max-width:560px){
- .rail{width:49px;padding:9px 4px}
- .railitem{width:38px;height:38px}
- .sidebar{width:145px}
- .servername{font-size:14px;padding:18px 9px}
+ .rail{width:49px;padding:9px 4px}.railitem{width:38px;height:38px}
+ .sidebar{width:145px}.servername{font-size:14px;padding:18px 9px}
  .channel{font-size:11px;padding:11px 7px}
- .chat{padding:12px}
- .topbar{height:55px;padding:0 12px}
- .chatbar{padding:9px}
- .send{padding:9px}
- .voicebox{margin:12px 5px;padding:8px}
+ .chat{padding:12px}.topbar{height:55px;padding:0 12px}
+ .chatbar{padding:9px}.send{padding:9px}
  .voice-controls{flex-direction:column}
 }
 </style>
@@ -115,18 +106,18 @@ button{cursor:pointer}
    <div class="channel" data-channel="management" onclick="selectChannel('management','مدیریت',this)"><b>#</b> مدیریت</div>
    <div class="channel" data-channel="fines" onclick="selectChannel('fines','جریمه',this)"><b>#</b> جریمه</div>
 
-   <div class="section">کانال‌های صوتی</div>
+   <div class="section">اتاق‌های صوتی</div>
    <div class="channel" onclick="joinVoice('general','عمومی')"><b>♫</b> عمومی</div>
    <div class="channel" onclick="joinVoice('management','مدیریت')"><b>♫</b> مدیریت</div>
    <div class="channel" onclick="joinVoice('meeting','جلسه')"><b>♫</b> جلسه</div>
 
    <div class="voicebox">
-    <h4>♫ اتاق صوتی</h4>
-    <p id="voiceStatus">به هیچ اتاقی وصل نیستی.</p>
-    <div id="voicePanel" style="display:none">
+    <h4>♫ وضعیت ویس</h4>
+    <p id="voiceStatus">هنوز وارد اتاقی نشدی.</p>
+    <div id="voiceControls" style="display:none">
      <div class="voice-controls">
-      <button id="micBtn" onclick="toggleMic()">🎙️ قطع میکروفون</button>
-      <button onclick="leaveVoice()">خروج</button>
+      <button id="micBtn" onclick="toggleMic()">🔇 قطع میکروفون</button>
+      <button onclick="leaveVoice()">خروج از اتاق</button>
      </div>
     </div>
    </div>
@@ -141,7 +132,7 @@ button{cursor:pointer}
   <main class="main">
    <header class="topbar"><span>#</span><b id="channelTitle">عمومی</b></header>
    <div class="chat" id="chat">
-    <div class="intro"><div class="logo">✦ ROCCO</div><h2>به ROCCO خوش آمدی</h2><p>کانال عمومی محل گفت‌وگوی اعضای گروه است.</p></div>
+    <div class="intro"><div class="logo">✦ ROCCO</div><h2>به ROCCO خوش آمدی</h2><p>اینجا محل گفت‌وگوی اعضای گروه است.</p></div>
    </div>
    <div class="chatbar">
     <div class="chatinput">
@@ -161,9 +152,9 @@ button{cursor:pointer}
 <script>
 const SUPABASE_URL="https://dhkehfgvoowrekrkjssa.supabase.co";
 const SUPABASE_KEY="sb_publishable_YP7l-Nd7wuVceG2-rtzvqw_-N3U2jXy";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
 const LIVEKIT_URL="wss://rocco-jnlz7s8q.livekit.cloud";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let signup=true;
 let currentUser=null;
@@ -188,35 +179,50 @@ async function submitAuth(){
  const password=document.getElementById("password").value;
  const username=document.getElementById("username").value.trim();
  const msg=document.getElementById("authMessage");
+
  if(!email||!password){msg.textContent="ایمیل و رمز عبور را وارد کن.";return}
  if(password.length<6){msg.textContent="رمز عبور باید حداقل ۶ حرف باشد.";return}
+
  msg.textContent="در حال بررسی...";
+
  try{
   let result;
+
   if(signup){
    if(!username){msg.textContent="نام کاربری را وارد کن.";return}
-   result=await db.auth.signUp({email,password,options:{data:{username}}});
+   result=await db.auth.signUp({
+    email,password,options:{data:{username}}
+   });
   }else{
    result=await db.auth.signInWithPassword({email,password});
   }
+
   if(result.error)throw result.error;
+
   if(!result.data.session){
-   msg.textContent="حساب ساخته شد. اگر تأیید ایمیل فعال است، ابتدا ایمیل را تأیید کن.";
+   msg.textContent="حساب ساخته شد. اگر تأیید ایمیل فعال است، ایمیلت را تأیید کن.";
    return;
   }
+
   openApp(result.data.user);
- }catch(e){msg.textContent=e.message||"خطا در ورود"}
+
+ }catch(e){
+  msg.textContent=e.message||"خطا در ورود";
+ }
 }
 
 function openApp(user){
  currentUser=user;
  const name=user.user_metadata?.username||user.email.split("@")[0];
+
  document.getElementById("auth").style.display="none";
  document.getElementById("app").style.display="block";
  document.getElementById("myName").textContent=name;
  document.getElementById("memberName").textContent=name;
  document.getElementById("myAvatar").textContent=name[0].toUpperCase();
+
  loadMessages();
+
  if(refreshTimer)clearInterval(refreshTimer);
  refreshTimer=setInterval(loadMessages,4000);
 }
@@ -239,21 +245,27 @@ async function selectChannel(channel,title,element){
 function addMessage(m){
  const wrap=document.createElement("div");
  wrap.className="message";
+
  const avatar=document.createElement("div");
  avatar.className="avatar";
  avatar.textContent=(m.username||"R")[0].toUpperCase();
+
  const body=document.createElement("div");
  body.className="messagebody";
+
  const name=document.createElement("div");
  name.className="msgname";
  name.textContent=m.username||"عضو";
+
  const time=document.createElement("span");
  time.className="msgtime";
  time.textContent=new Date(m.created_at).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
  name.appendChild(time);
+
  const text=document.createElement("div");
  text.className="msgtext";
  text.textContent=m.content;
+
  body.append(name,text);
  wrap.append(avatar,body);
  return wrap;
@@ -261,7 +273,9 @@ function addMessage(m){
 
 async function loadMessages(){
  if(!currentUser)return;
+
  const chat=document.getElementById("chat");
+
  const {data,error}=await db.from("rocco_messages")
   .select("id,username,content,created_at")
   .eq("channel",currentChannel)
@@ -276,7 +290,9 @@ async function loadMessages(){
   chat.append(warning);
   return;
  }
+
  chat.innerHTML="";
+
  if(!data.length){
   const empty=document.createElement("div");
   empty.className="empty";
@@ -285,26 +301,34 @@ async function loadMessages(){
  }else{
   data.forEach(m=>chat.append(addMessage(m)));
  }
+
  chat.scrollTop=chat.scrollHeight;
 }
 
 async function sendMessage(){
  const input=document.getElementById("messageInput");
  const content=input.value.trim();
+
  if(!content||!currentUser)return;
+
  input.disabled=true;
+
  const username=currentUser.user_metadata?.username||currentUser.email.split("@")[0];
+
  const {error}=await db.from("rocco_messages").insert({
   channel:currentChannel,
   user_id:currentUser.id,
   username,
   content
  });
+
  input.disabled=false;
+
  if(error){
   alert("پیام ارسال نشد: "+error.message);
   return;
  }
+
  input.value="";
  await loadMessages();
  input.focus();
@@ -314,6 +338,7 @@ document.getElementById("messageInput").addEventListener("keydown",e=>{
  if(e.key==="Enter")sendMessage();
 });
 
+// اتصال واقعی LiveKit
 async function joinVoice(roomName,roomTitle){
  if(!currentUser){
   alert("ابتدا وارد حساب شو.");
@@ -326,7 +351,7 @@ async function joinVoice(roomName,roomTitle){
  }
 
  const status=document.getElementById("voiceStatus");
- status.textContent="در حال اتصال به اتاق "+roomTitle+"...";
+ status.textContent="در حال اتصال به "+roomTitle+"...";
 
  try{
   if(!liveKitModule){
@@ -340,7 +365,7 @@ async function joinVoice(roomName,roomTitle){
   });
 
   if(error)throw error;
-  if(!data||!data.token)throw new Error("توکن ویس دریافت نشد.");
+  if(!data?.token)throw new Error("توکن دریافت نشد.");
 
   const room=new Room();
   liveRoom=room;
@@ -357,24 +382,24 @@ async function joinVoice(roomName,roomTitle){
   });
 
   room.on(RoomEvent.TrackUnsubscribed,track=>{
-   track.detach().forEach(element=>element.remove());
+   track.detach().forEach(el=>el.remove());
   });
 
-  room.on(RoomEvent.ParticipantConnected,()=>updateVoiceStatus());
-  room.on(RoomEvent.ParticipantDisconnected,()=>updateVoiceStatus());
+  room.on(RoomEvent.ParticipantConnected,updateVoiceStatus);
+  room.on(RoomEvent.ParticipantDisconnected,updateVoiceStatus);
 
   room.on(RoomEvent.Disconnected,()=>{
    liveRoom=null;
    micEnabled=false;
-   document.getElementById("voicePanel").style.display="none";
-   document.getElementById("voiceStatus").textContent="اتصال ویس قطع شد.";
+   document.getElementById("voiceControls").style.display="none";
+   document.getElementById("voiceStatus").textContent="اتصال قطع شد.";
   });
 
   await room.connect(LIVEKIT_URL,data.token);
   await room.localParticipant.setMicrophoneEnabled(true);
 
   micEnabled=true;
-  document.getElementById("voicePanel").style.display="block";
+  document.getElementById("voiceControls").style.display="block";
   document.getElementById("micBtn").textContent="🎙️ قطع میکروفون";
   updateVoiceStatus();
 
@@ -386,28 +411,32 @@ async function joinVoice(roomName,roomTitle){
    liveRoom=null;
   }
 
-  document.getElementById("voicePanel").style.display="none";
-  status.textContent="اتصال ناموفق: "+(e.message||"خطای نامشخص");
+  document.getElementById("voiceControls").style.display="none";
+  status.textContent="خطا: "+(e.message||"اتصال ناموفق");
   alert("اتصال ویس انجام نشد: "+(e.message||"خطا"));
  }
 }
 
 function updateVoiceStatus(){
  if(!liveRoom)return;
+
  const count=liveRoom.remoteParticipants.size+1;
  document.getElementById("voiceStatus").textContent=
-  "متصل به اتاق "+voiceRoomTitle+" | تعداد افراد: "+count;
+  "متصل به "+voiceRoomTitle+" | تعداد افراد: "+count;
 }
 
 async function toggleMic(){
  if(!liveRoom)return;
+
  try{
   await liveRoom.localParticipant.setMicrophoneEnabled(!micEnabled);
   micEnabled=!micEnabled;
+
   document.getElementById("micBtn").textContent=
    micEnabled?"🎙️ قطع میکروفون":"🔇 روشن کردن میکروفون";
+
  }catch(e){
-  alert("تغییر میکروفون ناموفق بود: "+e.message);
+  alert("خطای میکروفون: "+e.message);
  }
 }
 
@@ -419,8 +448,9 @@ async function leaveVoice(){
  }
 
  micEnabled=false;
- document.getElementById("voicePanel").style.display="none";
- document.getElementById("voiceStatus").textContent="از اتاق صوتی خارج شدی.";
+
+ document.getElementById("voiceControls").style.display="none";
+ document.getElementById("voiceStatus").textContent="از اتاق خارج شدی.";
 
  document.querySelectorAll("audio").forEach(audio=>{
   audio.pause();
@@ -431,12 +461,15 @@ async function leaveVoice(){
 
 async function start(){
  const {data,error}=await db.auth.getSession();
+
  if(error){
   document.getElementById("authMessage").textContent=error.message;
   return;
  }
+
  if(data.session)openApp(data.session.user);
 }
+
 start();
 </script>
 </body>
