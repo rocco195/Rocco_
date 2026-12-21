@@ -37,6 +37,10 @@ button{cursor:pointer}
 .voicebox h4{margin:3px 0 8px;color:#cba4ff}
 .voicebox p{font-size:11px;color:#a89ab8;line-height:1.8}
 .voicebox button{width:100%;padding:9px;border:1px solid #7650a2;border-radius:7px;background:#39234f;color:white}
+.voice-controls{display:flex;gap:6px;margin-top:8px}
+.voice-controls button{flex:1;padding:8px;font-size:11px}
+#voiceStatus{font-size:11px;color:#cba4ff;line-height:1.8}
+#voicePanel{margin-top:8px}
 .userbox{margin-top:auto;padding:12px;background:#0c0a12;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px}
 .avatar{width:35px;height:35px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7336c5,#c080ff);font-weight:bold}
 .userinfo{font-size:12px;flex:1;overflow:hidden}
@@ -65,11 +69,17 @@ button{cursor:pointer}
 .empty{color:#847990;text-align:center;padding:35px 10px;font-size:13px}
 @media(max-width:850px){.members{display:none}}
 @media(max-width:560px){
- .rail{width:49px;padding:9px 4px}.railitem{width:38px;height:38px}
- .sidebar{width:145px}.servername{font-size:14px;padding:18px 9px}
+ .rail{width:49px;padding:9px 4px}
+ .railitem{width:38px;height:38px}
+ .sidebar{width:145px}
+ .servername{font-size:14px;padding:18px 9px}
  .channel{font-size:11px;padding:11px 7px}
- .chat{padding:12px}.topbar{height:55px;padding:0 12px}
- .chatbar{padding:9px}.send{padding:9px}
+ .chat{padding:12px}
+ .topbar{height:55px;padding:0 12px}
+ .chatbar{padding:9px}
+ .send{padding:9px}
+ .voicebox{margin:12px 5px;padding:8px}
+ .voice-controls{flex-direction:column}
 }
 </style>
 </head>
@@ -103,16 +113,22 @@ button{cursor:pointer}
    <div class="channel active" data-channel="general" onclick="selectChannel('general','عمومی',this)"><b>#</b> عمومی</div>
    <div class="channel" data-channel="announcements" onclick="selectChannel('announcements','اطلاعیه‌ها',this)"><b>#</b> اطلاعیه‌ها</div>
    <div class="channel" data-channel="management" onclick="selectChannel('management','مدیریت',this)"><b>#</b> مدیریت</div>
+   <div class="channel" data-channel="fines" onclick="selectChannel('fines','جریمه',this)"><b>#</b> جریمه</div>
 
    <div class="section">کانال‌های صوتی</div>
-   <div class="channel" onclick="voiceMessage()"><b>♫</b> عمومی</div>
-   <div class="channel" onclick="voiceMessage()"><b>♫</b> مدیریت</div>
-   <div class="channel" onclick="voiceMessage()"><b>♫</b> جلسه</div>
+   <div class="channel" onclick="joinVoice('general','عمومی')"><b>♫</b> عمومی</div>
+   <div class="channel" onclick="joinVoice('management','مدیریت')"><b>♫</b> مدیریت</div>
+   <div class="channel" onclick="joinVoice('meeting','جلسه')"><b>♫</b> جلسه</div>
 
    <div class="voicebox">
     <h4>♫ اتاق صوتی</h4>
-    <p>اتصال ویس در مرحله بعد با LiveKit فعال می‌شود.</p>
-    <button onclick="voiceMessage()">ورود به ویس</button>
+    <p id="voiceStatus">به هیچ اتاقی وصل نیستی.</p>
+    <div id="voicePanel" style="display:none">
+     <div class="voice-controls">
+      <button id="micBtn" onclick="toggleMic()">🎙️ قطع میکروفون</button>
+      <button onclick="leaveVoice()">خروج</button>
+     </div>
+    </div>
    </div>
 
    <div class="userbox">
@@ -147,10 +163,16 @@ const SUPABASE_URL="https://dhkehfgvoowrekrkjssa.supabase.co";
 const SUPABASE_KEY="sb_publishable_YP7l-Nd7wuVceG2-rtzvqw_-N3U2jXy";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const LIVEKIT_URL="wss://rocco-jnlz7s8q.livekit.cloud";
+
 let signup=true;
 let currentUser=null;
 let currentChannel="general";
 let refreshTimer=null;
+let liveRoom=null;
+let micEnabled=false;
+let liveKitModule=null;
+let voiceRoomTitle="";
 
 function toggleMode(){
  signup=!signup;
@@ -200,6 +222,7 @@ function openApp(user){
 }
 
 async function logout(){
+ if(liveRoom)await leaveVoice();
  if(refreshTimer)clearInterval(refreshTimer);
  await db.auth.signOut();
  location.reload();
@@ -291,8 +314,119 @@ document.getElementById("messageInput").addEventListener("keydown",e=>{
  if(e.key==="Enter")sendMessage();
 });
 
-function voiceMessage(){
- alert("ویس هنوز وصل نشده است. اتصال LiveKit را در مرحله بعد فعال می‌کنیم.");
+async function joinVoice(roomName,roomTitle){
+ if(!currentUser){
+  alert("ابتدا وارد حساب شو.");
+  return;
+ }
+
+ if(liveRoom){
+  if(liveRoom.name===roomName)return;
+  await leaveVoice();
+ }
+
+ const status=document.getElementById("voiceStatus");
+ status.textContent="در حال اتصال به اتاق "+roomTitle+"...";
+
+ try{
+  if(!liveKitModule){
+   liveKitModule=await import("https://esm.sh/livekit-client@2.15.6");
+  }
+
+  const {Room,RoomEvent}=liveKitModule;
+
+  const {data,error}=await db.functions.invoke("create-token",{
+   body:{room:roomName}
+  });
+
+  if(error)throw error;
+  if(!data||!data.token)throw new Error("توکن ویس دریافت نشد.");
+
+  const room=new Room();
+  liveRoom=room;
+  voiceRoomTitle=roomTitle;
+
+  room.on(RoomEvent.TrackSubscribed,track=>{
+   if(track.kind==="audio"){
+    const audio=track.attach();
+    audio.autoplay=true;
+    audio.style.display="none";
+    document.body.appendChild(audio);
+    audio.play().catch(()=>{});
+   }
+  });
+
+  room.on(RoomEvent.TrackUnsubscribed,track=>{
+   track.detach().forEach(element=>element.remove());
+  });
+
+  room.on(RoomEvent.ParticipantConnected,()=>updateVoiceStatus());
+  room.on(RoomEvent.ParticipantDisconnected,()=>updateVoiceStatus());
+
+  room.on(RoomEvent.Disconnected,()=>{
+   liveRoom=null;
+   micEnabled=false;
+   document.getElementById("voicePanel").style.display="none";
+   document.getElementById("voiceStatus").textContent="اتصال ویس قطع شد.";
+  });
+
+  await room.connect(LIVEKIT_URL,data.token);
+  await room.localParticipant.setMicrophoneEnabled(true);
+
+  micEnabled=true;
+  document.getElementById("voicePanel").style.display="block";
+  document.getElementById("micBtn").textContent="🎙️ قطع میکروفون";
+  updateVoiceStatus();
+
+ }catch(e){
+  console.error(e);
+
+  if(liveRoom){
+   try{await liveRoom.disconnect()}catch{}
+   liveRoom=null;
+  }
+
+  document.getElementById("voicePanel").style.display="none";
+  status.textContent="اتصال ناموفق: "+(e.message||"خطای نامشخص");
+  alert("اتصال ویس انجام نشد: "+(e.message||"خطا"));
+ }
+}
+
+function updateVoiceStatus(){
+ if(!liveRoom)return;
+ const count=liveRoom.remoteParticipants.size+1;
+ document.getElementById("voiceStatus").textContent=
+  "متصل به اتاق "+voiceRoomTitle+" | تعداد افراد: "+count;
+}
+
+async function toggleMic(){
+ if(!liveRoom)return;
+ try{
+  await liveRoom.localParticipant.setMicrophoneEnabled(!micEnabled);
+  micEnabled=!micEnabled;
+  document.getElementById("micBtn").textContent=
+   micEnabled?"🎙️ قطع میکروفون":"🔇 روشن کردن میکروفون";
+ }catch(e){
+  alert("تغییر میکروفون ناموفق بود: "+e.message);
+ }
+}
+
+async function leaveVoice(){
+ if(liveRoom){
+  const room=liveRoom;
+  liveRoom=null;
+  await room.disconnect();
+ }
+
+ micEnabled=false;
+ document.getElementById("voicePanel").style.display="none";
+ document.getElementById("voiceStatus").textContent="از اتاق صوتی خارج شدی.";
+
+ document.querySelectorAll("audio").forEach(audio=>{
+  audio.pause();
+  audio.srcObject=null;
+  audio.remove();
+ });
 }
 
 async function start(){
