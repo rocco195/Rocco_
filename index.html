@@ -84,7 +84,7 @@ button{cursor:pointer}
 .color-dot{width:12px;height:12px;border-radius:50%}
 .status-note{font-size:11px;color:var(--muted);margin-top:5px}
 .close-modal{float:left;background:#393747!important}
-#toast{position:fixed;bottom:20px;left:20px;background:#302344;color:white;padding:12px 18px;border-radius:9px;z-index:50;display:none;font-size:13px}
+#toast{position:fixed;bottom:20px;left:20px;background:#302344;color:white;padding:12px 18px;border-radius:9px;z-index:50;display:none;font-size:13px;max-width:90vw}
 @media(max-width:850px){.members{display:none}}
 @media(max-width:600px){
 .server-bar{width:49px;padding:10px 5px}
@@ -120,7 +120,7 @@ button{cursor:pointer}
 </div>
 <div id="registerForm" class="hidden">
 <h2>ساخت حساب ROCCO</h2>
-<input id="registerName" placeholder="نام نمایشی">
+<input id="registerName" placeholder="نام کاربری">
 <input id="registerEmail" type="email" placeholder="ایمیل">
 <input id="registerPassword" type="password" placeholder="رمز عبور (حداقل ۶ کاراکتر)">
 <button class="main-btn" onclick="register()">ثبت‌نام</button>
@@ -185,6 +185,7 @@ button{cursor:pointer}
 <button class="close-modal" onclick="closeAdmin()">✕</button>
 <h2>⚙️ مدیریت Rocco</h2>
 <div id="adminIdentity" class="status-note"></div>
+
 <h3>ساخت رول جدید</h3>
 <input id="roleName" placeholder="نام رول">
 <div class="modal-row">
@@ -193,17 +194,22 @@ button{cursor:pointer}
 <button class="secondary" onclick="cancelRoleEdit()">پاک کردن فرم</button>
 </div>
 <input id="editingRoleId" type="hidden">
+
 <h3>دسترسی‌های رول</h3>
 <div class="permission-grid" id="permissionGrid"></div>
+
 <h3>رول‌های موجود</h3>
 <div id="rolesList">در حال بارگذاری...</div>
+
 <h3>دادن رول به کاربر</h3>
-<input id="targetUserId" placeholder="نام نمایشی دقیق کاربر" autocomplete="off">
+<input id="targetUsername" placeholder="نام کاربری دقیق کاربر" autocomplete="off">
 <select id="assignRole"></select>
 <button id="assignRoleButton" onclick="assignRole()">ذخیره رول کاربر</button>
-<div class="status-note">نام نمایشی را دقیقاً مطابق زمان ثبت‌نام وارد کن. نیازی به UUID نیست.</div>
+<div class="status-note">نام کاربری را دقیقاً همان‌طور که هنگام ثبت‌نام انتخاب شده وارد کن.</div>
+
 <h3>اعضا و رول‌های اختصاص داده شده</h3>
 <div id="assignmentsList"></div>
+
 <h3>ساخت کانال جدید</h3>
 <input id="channelName" placeholder="نام کانال (مثلاً general2)">
 <input id="channelTitleInput" placeholder="عنوان نمایشی کانال">
@@ -214,7 +220,7 @@ button{cursor:pointer}
 <button onclick="createChannel()">ساخت کانال</button>
 <h3>کانال‌های موجود</h3>
 <div id="channelsList"></div>
-<div class="status-note">مدیریت این بخش فقط برای دو حساب Owner فعال است.</div>
+<div class="status-note">مدیریت این بخش فقط برای حساب‌های Owner فعال است.</div>
 </div>
 </div>
 <div id="toast"></div>
@@ -264,7 +270,7 @@ function toast(message){
 const t=el("toast");
 t.textContent=message;
 t.style.display="block";
-setTimeout(()=>t.style.display="none",3500);
+setTimeout(()=>t.style.display="none",4500);
 }
 function setAuthMessage(v){el("authMessage").textContent=v}
 
@@ -586,16 +592,16 @@ await loadRoles();
 await loadAssignments();
 }
 
-/* ASSIGN ROLE USING DISPLAY NAME */
+/* FIXED ROLE ASSIGNMENT */
 
 async function assignRole(){
 if(!isOwner)return toast("دسترسی غیرمجاز");
 
-const username=el("targetUserId").value.trim();
+const username=el("targetUsername").value.trim();
 const roleId=el("assignRole").value;
 const button=el("assignRoleButton");
 
-if(!username)return toast("نام نمایشی کاربر را وارد کن.");
+if(!username)return toast("نام کاربری را وارد کن.");
 if(!roleId)return toast("ابتدا یک رول انتخاب کن.");
 
 button.disabled=true;
@@ -607,31 +613,40 @@ p_username:username,
 p_role_id:roleId
 });
 
-if(error){
-console.error("Assign role error:",error);
-toast("خطای اختصاص رول: "+error.message);
-return;
+if(error)throw error;
+
+let result=data;
+
+if(typeof result==="string"){
+try{result=JSON.parse(result)}catch(_){}
 }
 
-if(typeof data==="string" && data.toLowerCase().includes("not found")){
-toast("کاربری با این نام پیدا نشد.");
-return;
+if(result && typeof result==="object" && result.success===false){
+throw new Error(result.message||"عملیات ناموفق بود.");
 }
 
-toast("پاسخ سرور: "+String(data??"عملیات انجام شد"));
-el("targetUserId").value="";
+if(result && typeof result==="object" && result.success===true){
+toast(result.message||"رول با موفقیت اختصاص داده شد.");
+}else{
+throw new Error("پاسخ SQL قابل تشخیص نیست: "+JSON.stringify(data));
+}
+
+el("targetUsername").value="";
 await loadAssignments();
+await loadMyRole();
+
+el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"Member");
 
 }catch(error){
-console.error(error);
-toast("خطا: "+error.message);
+console.error("Assign role error:",error);
+toast("خطای رول‌دهی: "+(error.message||String(error)));
 }finally{
 button.disabled=false;
 button.textContent="ذخیره رول کاربر";
 }
 }
 
-/* DISPLAY ASSIGNMENTS BY USERNAME */
+/* ASSIGNMENTS */
 
 async function loadAssignments(){
 const {data,error}=await db.rpc("get_rocco_role_assignments");
