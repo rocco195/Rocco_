@@ -131,6 +131,9 @@ button{cursor:pointer}
 .profile-save{background:#7142c4}
 .profile-cancel{background:#393747}
 .profile-hint{font-size:10px;color:#8f899e;line-height:1.8;margin-top:8px}
+.member-permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+.member-permission-grid label{background:#242331;padding:11px;border-radius:9px;display:flex;align-items:center;gap:9px;font-size:12px}
+.member-permission-grid input{width:auto;margin:0;accent-color:#8b5cf6}
 @media(max-width:850px){.members{display:none}}
 @media(max-width:600px){
 .server-bar{width:49px;padding:10px 5px}
@@ -147,7 +150,7 @@ button{cursor:pointer}
 .messages{padding:11px}
 .message-form{padding:9px}
 .message-form button{padding:0 12px}
-.permission-grid{grid-template-columns:1fr}
+.permission-grid,.member-permission-grid{grid-template-columns:1fr}
 .profile-backdrop{padding:10px}
 .profile-card{max-width:100%}
 }
@@ -198,7 +201,6 @@ button{cursor:pointer}
 <button class="logout" onclick="logout()">خروج</button>
 </div>
 </aside>
-
 <main class="chat-area">
 <div class="chat-header"><span id="channelIcon">#</span><span id="channelTitle">عمومی</span><small>ROCCO COMMUNITY</small></div>
 <div class="messages" id="messages"><div style="text-align:center;color:#888;margin-top:50px">در حال بارگذاری پیام‌ها...</div></div>
@@ -207,7 +209,6 @@ button{cursor:pointer}
 <button type="submit">ارسال</button>
 </form>
 </main>
-
 <aside class="members">
 <h4>اعضای حاضر در ویس</h4>
 <div id="memberList"><div style="color:#888;font-size:12px">هنوز کسی در ویس نیست</div></div>
@@ -217,10 +218,11 @@ button{cursor:pointer}
 <div id="adminModal" class="modal-backdrop hidden">
 <div class="modal">
 <button class="close-modal" onclick="closeAdmin()">✕</button>
-<h2>⚙️ مدیریت Rocco</h2>
+<h2>⚙️ مدیریت ROCCO</h2>
 <div id="adminIdentity" class="status-note"></div>
 
-<h3>ساخت رول جدید</h3>
+<h3 data-admin-section="create_roles">ساخت رول جدید</h3>
+<div data-admin-section="create_roles">
 <input id="roleName" placeholder="نام رول">
 <div class="modal-row">
 <input id="roleColor" type="color" value="#8b5cf6" title="رنگ رول">
@@ -228,13 +230,15 @@ button{cursor:pointer}
 <button class="secondary" onclick="cancelRoleEdit()">پاک کردن فرم</button>
 </div>
 <input id="editingRoleId" type="hidden">
+</div>
 
-<h3>دسترسی‌های رول</h3>
-<div class="permission-grid" id="permissionGrid"></div>
-<h3>رول‌های موجود</h3>
-<div id="rolesList">در حال بارگذاری...</div>
+<h3 data-admin-section="edit_roles">دسترسی‌های رول</h3>
+<div data-admin-section="edit_roles" class="permission-grid" id="permissionGrid"></div>
+<h3 data-admin-section="edit_roles">رول‌های موجود</h3>
+<div data-admin-section="edit_roles" id="rolesList">در حال بارگذاری...</div>
 
-<h3>دادن رول به کاربر</h3>
+<h3 data-admin-section="assign_roles">دادن رول به کاربر</h3>
+<div data-admin-section="assign_roles">
 <input id="userSearch" placeholder="🔎 جست‌وجوی کاربران ثبت‌نام‌شده..." oninput="filterRegisteredUsers()">
 <div id="registeredUsers" style="max-height:230px;overflow-y:auto;margin:10px 0">در حال دریافت کاربران...</div>
 <input type="hidden" id="selectedUserId">
@@ -242,39 +246,33 @@ button{cursor:pointer}
 <select id="assignRole"><option value="">انتخاب رول</option></select>
 <button id="assignRoleButton" onclick="assignRole()">ثبت رول برای کاربر انتخاب‌شده</button>
 <div class="status-note">کاربر را از فهرست انتخاب کن، سپس رول موردنظر را ثبت کن.</div>
-<h3>اعضا و رول‌های اختصاص داده شده</h3>
-<div id="assignmentsList"></div>
+</div>
 
-<h3>ساخت کانال جدید</h3>
+<h3 data-admin-section="assign_roles">اعضا و رول‌های اختصاص داده شده</h3>
+<div data-admin-section="assign_roles" id="assignmentsList"></div>
+
+<h3 data-admin-section="create_text create_voice">ساخت کانال جدید</h3>
+<div data-admin-section="create_text create_voice">
 <input id="channelName" placeholder="نام کانال (مثلاً general2)">
 <input id="channelTitleInput" placeholder="عنوان نمایشی کانال">
 <select id="channelType">
 <option value="text">گفت‌وگوی متنی</option>
 <option value="voice">ویس چنل</option>
 </select>
-
 <div id="createChannelAccessBox" class="access-box">
-<label>
-<input type="checkbox" id="createRestrictedSending">
-فقط اعضای انتخاب‌شده اجازه ارسال پیام داشته باشند
-</label>
+<label><input type="checkbox" id="createRestrictedSending">فقط اعضای انتخاب‌شده اجازه ارسال پیام داشته باشند</label>
 <div class="access-help">همه اعضا می‌توانند کانال را ببینند؛ فقط افراد انتخاب‌شده امکان ارسال پیام خواهند داشت.</div>
-<div id="createAllowedUsers" class="access-user-list">
-ابتدا پنل مدیریت را باز کن تا فهرست اعضا بارگذاری شود.
+<div id="createAllowedUsers" class="access-user-list">ابتدا پنل مدیریت را باز کن تا فهرست اعضا بارگذاری شود.</div>
 </div>
-</div>
-
 <button onclick="createChannel()">ساخت کانال</button>
+</div>
 
-<h3>کانال‌های موجود</h3>
-<div id="channelsList"></div>
+<h3 data-admin-section="create_text create_voice delete_text delete_voice">کانال‌های موجود</h3>
+<div data-admin-section="create_text create_voice delete_text delete_voice" id="channelsList"></div>
 
 <div id="channelAccessEditor" class="hidden access-box">
 <h3>🔒 تنظیم دسترسی ارسال پیام</h3>
-<label>
-<input type="checkbox" id="restrictChannelSending">
-فقط اعضای انتخاب‌شده اجازه ارسال پیام داشته باشند
-</label>
+<label><input type="checkbox" id="restrictChannelSending">فقط اعضای انتخاب‌شده اجازه ارسال پیام داشته باشند</label>
 <div class="access-help">همه اعضا می‌توانند کانال را ببینند؛ فقط افراد انتخاب‌شده امکان ارسال پیام خواهند داشت.</div>
 <div id="channelAllowedUsers" class="access-user-list"></div>
 <input type="hidden" id="editingAccessChannelId">
@@ -283,8 +281,21 @@ button{cursor:pointer}
 <button class="secondary" onclick="closeChannelAccess()">لغو</button>
 </div>
 </div>
+<div class="status-note">دسترسی‌های این پنل بر اساس مجوزهای اختصاصی هر عضو کنترل می‌شوند.</div>
+</div>
+</div>
 
-<div class="status-note">مدیریت این بخش فقط برای حساب‌های Owner فعال است.</div>
+<div id="memberPermissionModal" class="modal-backdrop hidden">
+<div class="modal">
+<button class="close-modal" onclick="closeMemberPermissionModal()">✕</button>
+<h2>🔐 دسترسی اختصاصی عضو</h2>
+<div id="memberPermissionUsername" class="status-note"></div>
+<div class="status-note">مجوزهای زیر فقط برای همین عضو ذخیره می‌شوند و مستقل از رول او هستند.</div>
+<div id="memberPermissionGrid" class="member-permission-grid"></div>
+<div class="modal-row" style="margin-top:16px">
+<button id="saveMemberPermissionsButton" onclick="saveMemberPermissions()">ذخیره دسترسی‌ها</button>
+<button class="secondary" onclick="closeMemberPermissionModal()">انصراف</button>
+</div>
 </div>
 </div>
 
@@ -335,8 +346,12 @@ let currentChannel="general",currentChannelTitle="عمومی",currentChannelType
 let chatTimer=null,livekitModule=null,livekitRoom=null,microphoneEnabled=true;
 let rolesCache=[],channelsCache=[],editingRole=null,registeredUsersCache=[],selectedRegisteredUser=null;
 let memberRolesCache={},profileCache={},viewingProfileId=null,profileRequestCache={};
-let createAllowedUserIds=new Set();
-let selectedAllowedUsers=new Set();
+let createAllowedUserIds=new Set(),selectedAllowedUsers=new Set();
+
+let currentPermissions=[];
+let memberPermissionsCache={};
+let editingPermissionUserId=null;
+let editingPermissionUsername="";
 
 const PERMISSIONS=[
 ["kick_users","Kick کاربران"],["ban_users","Ban کاربران"],
@@ -344,6 +359,20 @@ const PERMISSIONS=[
 ["assign_roles","دادن رول به کاربران"],["create_voice","ساخت ویس"],
 ["delete_voice","حذف ویس"],["create_text","ساخت گفت‌وگو"],
 ["delete_text","حذف گفت‌وگو"],["manage_messages","مدیریت پیام‌ها"],
+["view_logs","مشاهده لاگ‌ها"]
+];
+
+const MEMBER_PERMISSIONS=[
+["kick_users","Kick کاربران"],
+["ban_users","Ban کاربران"],
+["create_roles","ساخت رول"],
+["edit_roles","ویرایش رول‌ها"],
+["assign_roles","دادن رول به کاربران"],
+["create_voice","ساخت کانال صوتی"],
+["delete_voice","حذف کانال صوتی"],
+["create_text","ساخت کانال متنی"],
+["delete_text","حذف کانال متنی"],
+["manage_messages","مدیریت پیام‌ها"],
 ["view_logs","مشاهده لاگ‌ها"]
 ];
 
@@ -389,6 +418,8 @@ async function logout(){
 await leaveVoice();
 await db.auth.signOut();
 currentUser=null;
+currentPermissions=[];
+isOwner=false;
 if(chatTimer)clearInterval(chatTimer);
 el("app").classList.add("hidden");
 el("authPage").classList.remove("hidden");
@@ -526,13 +557,7 @@ let avatarUrl=existing.avatar_url||"",bannerUrl=existing.banner_url||"";
 const af=el("editAvatarFile").files[0],bf=el("editBannerFile").files[0];
 if(af)avatarUrl=await uploadProfileImage(af,"avatar");
 if(bf)bannerUrl=await uploadProfileImage(bf,"banner");
-const payload={
-user_id:currentUser.id,
-bio:el("editBio").value.trim(),
-avatar_url:avatarUrl,
-banner_url:bannerUrl,
-updated_at:new Date().toISOString()
-};
+const payload={user_id:currentUser.id,bio:el("editBio").value.trim(),avatar_url:avatarUrl,banner_url:bannerUrl,updated_at:new Date().toISOString()};
 const {error}=await db.from("rocco_profiles").upsert(payload,{onConflict:"user_id"});
 if(error)throw error;
 profileCache[currentUser.id]={...existing,...payload};
@@ -549,10 +574,14 @@ button.textContent="ذخیره تغییرات";
 }
 
 document.addEventListener("keydown",e=>{
-if(e.key==="Escape"){closeProfile();closeAdmin()}
+if(e.key==="Escape"){
+closeProfile();
+closeAdmin();
+closeMemberPermissionModal();
+}
 });
 
-/* OWNER + ROLE */
+/* OWNER + PERMISSIONS */
 
 async function checkOwner(){
 if(!currentUser)return false;
@@ -576,6 +605,40 @@ memberRolesCache={};
 (data||[]).forEach(m=>memberRolesCache[m.user_id]={username:m.username,role_name:m.role_name,role_color:m.role_color});
 }
 
+function hasPermission(permission){
+return isOwner||currentPermissions.includes(permission);
+}
+
+async function loadMyPermissions(){
+currentPermissions=[];
+if(!currentUser||isOwner)return;
+const {data,error}=await db.from("rocco_member_permissions").select("permissions").eq("user_id",currentUser.id).maybeSingle();
+if(error){
+console.error("Permission load:",error);
+toast("خطای دریافت دسترسی‌ها: "+error.message);
+return;
+}
+currentPermissions=Array.isArray(data?.permissions)?data.permissions:[];
+}
+
+async function loadMemberPermissions(userId){
+const {data,error}=await db.from("rocco_member_permissions").select("permissions").eq("user_id",userId).maybeSingle();
+if(error)throw error;
+return Array.isArray(data?.permissions)?data.permissions:[];
+}
+
+function updateAdminButton(){
+const old=el("adminButton");
+if(old)old.remove();
+if(!isOwner&&currentPermissions.length===0)return;
+const btn=document.createElement("button");
+btn.className="admin-button";
+btn.textContent="⚙️ پنل مدیریت";
+btn.id="adminButton";
+btn.onclick=openAdmin;
+document.querySelector(".channel-list").append(btn);
+}
+
 async function openApp(){
 if(!currentUser)return;
 el("authPage").classList.add("hidden");
@@ -585,23 +648,15 @@ el("myName").classList.add("profile-trigger");
 el("myName").onclick=()=>openProfile(currentUser.id,getUsername());
 isOwner=await checkOwner();
 await loadMyRole();
+await loadMyPermissions();
 await loadMemberRoles();
 el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"عضو");
-const old=el("adminButton");
-if(old)old.remove();
-if(isOwner){
-const btn=document.createElement("button");
-btn.className="admin-button";
-btn.textContent="⚙️ پنل مدیریت";
-btn.onclick=openAdmin;
-btn.id="adminButton";
-document.querySelector(".channel-list").append(btn);
-}
+updateAdminButton();
 await loadChannels();
 await loadMessages();
 refreshChannelSendPermission();
 if(chatTimer)clearInterval(chatTimer);
-chatTimer=setInterval(()=>{loadMessages()},5000);
+chatTimer=setInterval(()=>loadMessages(),5000);
 }
 
 /* CHANNELS */
@@ -658,9 +713,7 @@ const button=el("messageForm").querySelector('button[type="submit"]');
 const allowed=canSendInCurrentChannel();
 input.disabled=!allowed;
 button.disabled=!allowed;
-input.placeholder=allowed
-?"پیامت رو در "+currentChannelTitle+" بنویس..."
-:"در این کانال اجازه ارسال پیام نداری.";
+input.placeholder=allowed?"پیامت رو در "+currentChannelTitle+" بنویس...":"در این کانال اجازه ارسال پیام نداری.";
 }
 
 /* MESSAGES */
@@ -729,17 +782,77 @@ const input=el("messageInput");
 const content=input.value.trim();
 if(!content||!currentUser||currentChannelType!=="text")return;
 input.disabled=true;
-const {error}=await db.from("rocco_messages").insert({
-channel:currentChannel,
-user_id:currentUser.id,
-username:getUsername(),
-content
-});
+const {error}=await db.from("rocco_messages").insert({channel:currentChannel,user_id:currentUser.id,username:getUsername(),content});
 refreshChannelSendPermission();
 if(error){toast("خطا در ارسال: "+error.message);return}
 input.value="";
 await loadMessages();
 });
+
+/* ADMIN PERMISSION EDITOR */
+
+async function editMemberPermissions(userId,username){
+if(!isOwner)return toast("فقط Owner می‌تواند دسترسی اعضا را تغییر دهد.");
+editingPermissionUserId=userId;
+editingPermissionUsername=username||"کاربر";
+el("memberPermissionUsername").textContent="عضو انتخاب‌شده: "+editingPermissionUsername;
+
+const grid=el("memberPermissionGrid");
+grid.innerHTML='<div class="status-note">در حال دریافت دسترسی‌ها...</div>';
+el("memberPermissionModal").classList.remove("hidden");
+
+try{
+const selected=await loadMemberPermissions(userId);
+memberPermissionsCache[userId]=selected;
+grid.innerHTML="";
+MEMBER_PERMISSIONS.forEach(([key,label])=>{
+const wrap=document.createElement("label");
+const input=document.createElement("input");
+input.type="checkbox";
+input.dataset.memberPermission=key;
+input.checked=selected.includes(key);
+const span=document.createElement("span");
+span.textContent=label;
+wrap.append(input,span);
+grid.append(wrap);
+});
+}catch(error){
+grid.innerHTML="";
+toast("خطای دریافت دسترسی‌ها: "+error.message);
+}
+}
+
+function closeMemberPermissionModal(){
+el("memberPermissionModal").classList.add("hidden");
+editingPermissionUserId=null;
+editingPermissionUsername="";
+}
+
+async function saveMemberPermissions(){
+if(!isOwner||!editingPermissionUserId)return toast("دسترسی غیرمجاز.");
+const button=el("saveMemberPermissionsButton");
+const permissions=[...document.querySelectorAll("[data-member-permission]:checked")].map(input=>input.dataset.memberPermission);
+button.disabled=true;
+button.textContent="در حال ذخیره...";
+try{
+const {error}=await db.from("rocco_member_permissions").upsert({
+user_id:editingPermissionUserId,
+permissions,
+updated_at:new Date().toISOString()
+},{onConflict:"user_id"});
+if(error)throw error;
+memberPermissionsCache[editingPermissionUserId]=permissions;
+toast("دسترسی‌های "+editingPermissionUsername+" ذخیره شد.");
+closeMemberPermissionModal();
+await loadRegisteredUsers();
+}catch(error){
+console.error(error);
+toast("خطای ذخیره دسترسی‌ها: "+error.message);
+}finally{
+button.disabled=false;
+button.textContent="ذخیره دسترسی‌ها";
+}
+}
 
 /* ADMIN */
 
@@ -765,16 +878,30 @@ document.querySelectorAll("[data-permission]").forEach(i=>result[i.dataset.permi
 return result;
 }
 
+function applyAdminPermissionVisibility(){
+document.querySelectorAll("[data-admin-section]").forEach(node=>{
+const required=(node.dataset.adminSection||"").split(/\s+/).filter(Boolean);
+const allowed=isOwner||required.some(permission=>hasPermission(permission));
+node.classList.toggle("hidden",!allowed);
+});
+
+const editor=el("channelAccessEditor");
+if(editor&&!isOwner&&!hasPermission("create_text"))editor.classList.add("hidden");
+}
+
 async function openAdmin(){
-if(!isOwner)return toast("دسترسی غیرمجاز");
+if(!isOwner&&currentPermissions.length===0)return toast("هیچ دسترسی مدیریتی نداری.");
 el("adminModal").classList.remove("hidden");
-el("adminIdentity").textContent="وارد شده به‌عنوان: "+getUsername()+" | Owner";
+el("adminIdentity").textContent=isOwner
+?"وارد شده به‌عنوان: "+getUsername()+" | Owner"
+:"وارد شده به‌عنوان: "+getUsername()+" | مدیر";
 renderPermissionGrid();
 await loadRoles();
 await loadAssignments();
 await loadRegisteredUsers();
 renderCreateAllowedUsers();
 await loadChannelsAdmin();
+applyAdminPermissionVisibility();
 }
 
 function closeAdmin(){el("adminModal").classList.add("hidden")}
@@ -788,11 +915,12 @@ renderPermissionGrid();
 }
 
 async function saveRole(){
-if(!isOwner)return;
+const id=el("editingRoleId").value;
+if(id&&!hasPermission("edit_roles"))return toast("اجازه ویرایش رول را نداری.");
+if(!id&&!hasPermission("create_roles"))return toast("اجازه ساخت رول را نداری.");
 const name=el("roleName").value.trim();
 const color=el("roleColor").value;
 const permissions=getPermissions();
-const id=el("editingRoleId").value;
 if(!name)return toast("نام رول رو وارد کن.");
 const payload={name,color,permissions};
 const result=id
@@ -805,6 +933,7 @@ await loadRoles();
 await loadAssignments();
 await loadMemberRoles();
 updateVoiceMembers();
+applyAdminPermissionVisibility();
 }
 
 async function loadRoles(){
@@ -818,6 +947,7 @@ const option=document.createElement("option");
 option.value=role.id;
 option.textContent=role.name;
 el("assignRole").append(option);
+
 const row=document.createElement("div");
 row.className="role-item";
 const label=document.createElement("div");
@@ -828,8 +958,11 @@ dot.style.background=role.color;
 const title=document.createElement("span");
 title.textContent=role.name;
 label.append(dot,title);
+
 const actions=document.createElement("div");
 actions.className="modal-row";
+
+if(hasPermission("edit_roles")){
 const edit=document.createElement("button");
 edit.textContent="ویرایش";
 edit.onclick=()=>editRole(role.id);
@@ -838,6 +971,7 @@ del.textContent="حذف";
 del.className="danger";
 del.onclick=()=>deleteRole(role.id);
 actions.append(edit,del);
+}
 row.append(label,actions);
 el("rolesList").append(row);
 });
@@ -845,6 +979,7 @@ if(!rolesCache.length)el("rolesList").textContent="هنوز رولی ساخته 
 }
 
 function editRole(id){
+if(!hasPermission("edit_roles"))return toast("اجازه ویرایش رول را نداری.");
 const r=rolesCache.find(x=>x.id===id);
 if(!r)return;
 editingRole=r;
@@ -856,7 +991,8 @@ el("roleName").scrollIntoView({behavior:"smooth"});
 }
 
 async function deleteRole(id){
-if(!isOwner||!confirm("این رول حذف شود؟"))return;
+if(!hasPermission("edit_roles"))return toast("اجازه حذف رول را نداری.");
+if(!confirm("این رول حذف شود؟"))return;
 const {error}=await db.from("rocco_roles").delete().eq("id",id);
 if(error)return toast("خطا در حذف: "+error.message);
 toast("رول حذف شد");
@@ -897,6 +1033,7 @@ const row=document.createElement("div");
 row.className="registered-user";
 const selected=selectedRegisteredUser?.user_id===user.user_id;
 if(selected)row.classList.add("selected");
+
 const info=document.createElement("div");
 const name=document.createElement("div");
 const role=document.createElement("div");
@@ -906,11 +1043,30 @@ role.className="registered-user-role";
 role.textContent=user.role?.name||"بدون رول";
 if(user.role?.color)role.style.color=user.role.color;
 info.append(name,role);
-const button=document.createElement("button");
-button.textContent=selected?"انتخاب شده":"انتخاب";
-button.onclick=e=>{e.stopPropagation();selectRegisteredUser(user)};
-row.append(info,button);
-row.onclick=()=>selectRegisteredUser(user);
+
+const actions=document.createElement("div");
+actions.className="modal-row";
+
+if(hasPermission("assign_roles")){
+const selectButton=document.createElement("button");
+selectButton.textContent=selected?"انتخاب شده":"انتخاب";
+selectButton.onclick=e=>{e.stopPropagation();selectRegisteredUser(user)};
+actions.append(selectButton);
+}
+
+if(isOwner){
+const permissionButton=document.createElement("button");
+permissionButton.className="secondary";
+permissionButton.textContent="🔐 دسترسی";
+permissionButton.onclick=e=>{
+e.stopPropagation();
+editMemberPermissions(user.user_id,user.username||"کاربر");
+};
+actions.append(permissionButton);
+}
+
+row.append(info,actions);
+row.onclick=()=>{if(hasPermission("assign_roles"))selectRegisteredUser(user)};
 box.append(row);
 });
 }
@@ -918,6 +1074,7 @@ box.append(row);
 function filterRegisteredUsers(){renderRegisteredUsers(el("userSearch").value.trim())}
 
 function selectRegisteredUser(user){
+if(!hasPermission("assign_roles"))return toast("اجازه انتخاب کاربر برای رول‌دهی را نداری.");
 selectedRegisteredUser=user;
 el("selectedUserId").value=user.user_id;
 el("selectedUserInfo").textContent="کاربر انتخاب‌شده: "+user.username;
@@ -925,7 +1082,7 @@ renderRegisteredUsers(el("userSearch").value.trim());
 }
 
 async function assignRole(){
-if(!isOwner)return toast("دسترسی غیرمجاز");
+if(!hasPermission("assign_roles"))return toast("اجازه دادن رول به کاربران را نداری.");
 const userId=el("selectedUserId").value;
 const roleId=el("assignRole").value;
 const button=el("assignRoleButton");
@@ -939,10 +1096,15 @@ if(error)throw error;
 let result=data;
 if(typeof result==="string"){try{result=JSON.parse(result)}catch(_){}}
 if(!result?.success)throw new Error(result?.message||"ثبت رول ناموفق بود.");
+
 toast(result.message||"رول با موفقیت ثبت شد.");
+const assignedUser=registeredUsersCache.find(u=>u.user_id===userId);
+const assignedUsername=assignedUser?.username||"کاربر";
+
 selectedRegisteredUser=null;
 el("selectedUserId").value="";
 el("selectedUserInfo").textContent="هنوز کاربری انتخاب نشده.";
+
 await loadRegisteredUsers();
 await loadAssignments();
 await loadMemberRoles();
@@ -950,6 +1112,10 @@ updateVoiceMembers();
 await loadMyRole();
 el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"عضو");
 await loadMessages();
+
+if(isOwner){
+await editMemberPermissions(userId,assignedUsername);
+}
 }catch(error){
 console.error(error);
 toast("خطای رول‌دهی: "+(error.message||String(error)));
@@ -1029,7 +1195,7 @@ box.append(label);
 }
 
 function openChannelAccess(channelId){
-if(!isOwner)return toast("دسترسی غیرمجاز");
+if(!hasPermission("create_text"))return toast("اجازه مدیریت دسترسی کانال را نداری.");
 const channel=channelsCache.find(c=>String(c.id)===String(channelId));
 if(!channel)return toast("کانال پیدا نشد.");
 if(channel.type!=="text")return toast("این تنظیم فقط برای کانال متنی است.");
@@ -1048,14 +1214,11 @@ selectedAllowedUsers.clear();
 }
 
 async function saveChannelAccess(){
-if(!isOwner)return toast("دسترسی غیرمجاز");
+if(!hasPermission("create_text"))return toast("اجازه تغییر دسترسی کانال را نداری.");
 const id=el("editingAccessChannelId").value;
 if(!id)return toast("کانالی انتخاب نشده است.");
 const restricted=el("restrictChannelSending").checked;
-const payload={
-restricted_sending:restricted,
-allowed_user_ids:restricted?[...selectedAllowedUsers]:[]
-};
+const payload={restricted_sending:restricted,allowed_user_ids:restricted?[...selectedAllowedUsers]:[]};
 const {error}=await db.from("rocco_channels").update(payload).eq("id",id);
 if(error)return toast("خطا در ذخیره دسترسی: "+error.message);
 toast("دسترسی کانال ذخیره شد.");
@@ -1068,27 +1231,22 @@ refreshChannelSendPermission();
 /* CHANNEL MANAGEMENT */
 
 async function createChannel(){
-if(!isOwner)return;
+const type=el("channelType").value;
+if(type==="text"&&!hasPermission("create_text"))return toast("اجازه ساخت کانال متنی را نداری.");
+if(type==="voice"&&!hasPermission("create_voice"))return toast("اجازه ساخت کانال صوتی را نداری.");
 const name=el("channelName").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
 const title=el("channelTitleInput").value.trim();
-const type=el("channelType").value;
 if(!name||!title)return toast("نام و عنوان کانال رو وارد کن.");
 
 const restricted=type==="text"&&el("createRestrictedSending").checked;
 const allowedIds=restricted?[...createAllowedUserIds]:[];
-
-if(restricted&&!allowedIds.length){
-return toast("حداقل یک عضو را برای ارسال پیام انتخاب کن.");
-}
+if(restricted&&!allowedIds.length)return toast("حداقل یک عضو را برای ارسال پیام انتخاب کن.");
 
 const {error}=await db.from("rocco_channels").insert({
-name,
-title,
-type,
+name,title,type,
 restricted_sending:restricted,
 allowed_user_ids:allowedIds
 });
-
 if(error)return toast("خطای ساخت کانال: "+error.message);
 toast("کانال ساخته شد");
 el("channelName").value="";
@@ -1109,28 +1267,37 @@ const label=document.createElement("span");
 label.textContent=(ch.type==="voice"?"🔊 ":"# ")+ch.title;
 const actions=document.createElement("div");
 actions.className="modal-row";
-if(ch.type==="text"){
+
+if(ch.type==="text"&&hasPermission("create_text")){
 const access=document.createElement("button");
 access.textContent="🔒 دسترسی";
 access.onclick=()=>openChannelAccess(ch.id);
 actions.append(access);
 }
+
+const permission=ch.type==="voice"?"delete_voice":"delete_text";
+if(hasPermission(permission)){
 const del=document.createElement("button");
 del.className="danger";
 del.textContent="حذف";
 del.onclick=()=>deleteChannel(ch.id);
 actions.append(del);
+}
 row.append(label,actions);
 el("channelsList").append(row);
 });
+applyAdminPermissionVisibility();
 }
 
 async function deleteChannel(id){
-if(!isOwner||!confirm("این کانال حذف شود؟"))return;
-const channel=channelsCache.find(c=>c.id===id);
+const channel=channelsCache.find(c=>String(c.id)===String(id));
+if(!channel)return toast("کانال پیدا نشد.");
+const permission=channel.type==="voice"?"delete_voice":"delete_text";
+if(!hasPermission(permission))return toast("اجازه حذف این کانال را نداری.");
+if(!confirm("این کانال حذف شود؟"))return;
 const {error}=await db.from("rocco_channels").delete().eq("id",id);
 if(error)return toast("خطا در حذف کانال: "+error.message);
-if(channel?.name===currentChannel){
+if(channel.name===currentChannel){
 currentChannelType="text";
 currentChannel="general";
 currentChannelTitle="عمومی";
@@ -1283,8 +1450,6 @@ updateVoiceMembers();
 
 /* START */
 
-checkSession();
-
 async function checkSession(){
 const {data}=await db.auth.getSession();
 if(data.session){
@@ -1292,6 +1457,8 @@ currentUser=data.session.user;
 await openApp();
 }
 }
+
+checkSession();
 </script>
 </body>
 </html>
