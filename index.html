@@ -85,6 +85,10 @@ button{cursor:pointer}
 .status-note{font-size:11px;color:var(--muted);margin-top:5px}
 .close-modal{float:left;background:#393747!important}
 #toast{position:fixed;bottom:20px;left:20px;background:#302344;color:white;padding:12px 18px;border-radius:9px;z-index:50;display:none;font-size:13px;max-width:90vw}
+.registered-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#242331;border:1px solid transparent;border-radius:9px;margin:7px 0;cursor:pointer}
+.registered-user.selected{border-color:#a16bff}
+.registered-user-name{font-weight:700;font-size:13px}
+.registered-user-role{font-size:11px;color:var(--muted);margin-top:4px}
 @media(max-width:850px){.members{display:none}}
 @media(max-width:600px){
 .server-bar{width:49px;padding:10px 5px}
@@ -202,10 +206,27 @@ button{cursor:pointer}
 <div id="rolesList">در حال بارگذاری...</div>
 
 <h3>دادن رول به کاربر</h3>
-<input id="targetUsername" placeholder="نام کاربری دقیق کاربر" autocomplete="off">
-<select id="assignRole"></select>
-<button id="assignRoleButton" onclick="assignRole()">ذخیره رول کاربر</button>
-<div class="status-note">نام کاربری را دقیقاً همان‌طور که هنگام ثبت‌نام انتخاب شده وارد کن.</div>
+<input id="userSearch" placeholder="🔎 جست‌وجوی کاربران ثبت‌نام‌شده..." oninput="filterRegisteredUsers()">
+
+<div id="registeredUsers" style="max-height:230px;overflow-y:auto;margin:10px 0">
+در حال دریافت کاربران...
+</div>
+
+<input type="hidden" id="selectedUserId">
+
+<div id="selectedUserInfo" class="status-note">
+هنوز کاربری انتخاب نشده.
+</div>
+
+<select id="assignRole">
+<option value="">انتخاب رول</option>
+</select>
+
+<button id="assignRoleButton" onclick="assignRole()">
+ثبت رول برای کاربر انتخاب‌شده
+</button>
+
+<div class="status-note">کاربر را از فهرست انتخاب کن، سپس رول موردنظر را ثبت کن.</div>
 
 <h3>اعضا و رول‌های اختصاص داده شده</h3>
 <div id="assignmentsList"></div>
@@ -250,6 +271,9 @@ let microphoneEnabled=true;
 let rolesCache=[];
 let channelsCache=[];
 let editingRole=null;
+
+let registeredUsersCache=[];
+let selectedRegisteredUser=null;
 
 const PERMISSIONS=[
 ["kick_users","Kick کاربران"],
@@ -502,6 +526,7 @@ el("adminIdentity").textContent="وارد شده به‌عنوان: "+getUsernam
 renderPermissionGrid();
 await loadRoles();
 await loadAssignments();
+await loadRegisteredUsers();
 await loadChannelsAdmin();
 }
 
@@ -592,26 +617,143 @@ await loadRoles();
 await loadAssignments();
 }
 
-/* FIXED ROLE ASSIGNMENT */
+/* REGISTERED USERS ROLE ASSIGNMENT */
+
+async function loadRegisteredUsers(){
+
+const box=el("registeredUsers");
+box.textContent="در حال دریافت کاربران...";
+
+const {data,error}=await db.rpc("get_rocco_registered_users");
+
+if(error){
+box.textContent="خطای دریافت کاربران: "+error.message;
+console.error(error);
+return;
+}
+
+const {data:assignments,error:assignmentError}=
+await db.rpc("get_rocco_role_assignments");
+
+if(assignmentError){
+box.textContent="خطای دریافت رول‌ها: "+assignmentError.message;
+console.error(assignmentError);
+return;
+}
+
+registeredUsersCache=(data||[]).map(user=>{
+
+const assigned=(assignments||[]).find(member=>
+(member.username||"").toLowerCase()===(user.username||"").toLowerCase()
+);
+
+return {
+...user,
+role:assigned?{
+name:assigned.role_name,
+color:assigned.role_color
+}:null
+};
+
+});
+
+renderRegisteredUsers();
+}
+
+function renderRegisteredUsers(search=""){
+
+const box=el("registeredUsers");
+box.innerHTML="";
+
+const filtered=registeredUsersCache.filter(user=>
+(user.username||"").toLowerCase().includes(search.toLowerCase())
+);
+
+if(!filtered.length){
+box.textContent="کاربری پیدا نشد.";
+return;
+}
+
+filtered.forEach(user=>{
+
+const row=document.createElement("div");
+row.className="registered-user";
+
+const selected=selectedRegisteredUser?.user_id===user.user_id;
+
+if(selected)row.classList.add("selected");
+
+const info=document.createElement("div");
+
+const name=document.createElement("div");
+name.className="registered-user-name";
+name.textContent=user.username||"کاربر";
+
+const role=document.createElement("div");
+role.className="registered-user-role";
+role.textContent=user.role?.name||"بدون رول";
+
+if(user.role?.color)role.style.color=user.role.color;
+
+info.append(name,role);
+
+const button=document.createElement("button");
+button.textContent=selected?"انتخاب شده":"انتخاب";
+
+button.onclick=(event)=>{
+event.stopPropagation();
+selectRegisteredUser(user);
+};
+
+row.append(info,button);
+
+row.onclick=()=>selectRegisteredUser(user);
+
+box.append(row);
+
+});
+}
+
+function filterRegisteredUsers(){
+renderRegisteredUsers(el("userSearch").value.trim());
+}
+
+function selectRegisteredUser(user){
+
+selectedRegisteredUser=user;
+
+el("selectedUserId").value=user.user_id;
+
+el("selectedUserInfo").textContent=
+"کاربر انتخاب‌شده: "+user.username;
+
+renderRegisteredUsers(el("userSearch").value.trim());
+
+}
 
 async function assignRole(){
+
 if(!isOwner)return toast("دسترسی غیرمجاز");
 
-const username=el("targetUsername").value.trim();
+const userId=el("selectedUserId").value;
 const roleId=el("assignRole").value;
 const button=el("assignRoleButton");
 
-if(!username)return toast("نام کاربری را وارد کن.");
+if(!userId)return toast("ابتدا یک کاربر انتخاب کن.");
 if(!roleId)return toast("ابتدا یک رول انتخاب کن.");
 
 button.disabled=true;
-button.textContent="در حال اختصاص رول...";
+button.textContent="در حال ثبت رول...";
 
 try{
-const {data,error}=await db.rpc("assign_rocco_role_by_username",{
-p_username:username,
+
+const {data,error}=await db.rpc(
+"assign_rocco_role_by_user_id",
+{
+p_user_id:userId,
 p_role_id:roleId
-});
+}
+);
 
 if(error)throw error;
 
@@ -621,29 +763,37 @@ if(typeof result==="string"){
 try{result=JSON.parse(result)}catch(_){}
 }
 
-if(result && typeof result==="object" && result.success===false){
-throw new Error(result.message||"عملیات ناموفق بود.");
+if(!result?.success){
+throw new Error(result?.message||"ثبت رول ناموفق بود.");
 }
 
-if(result && typeof result==="object" && result.success===true){
-toast(result.message||"رول با موفقیت اختصاص داده شد.");
-}else{
-throw new Error("پاسخ SQL قابل تشخیص نیست: "+JSON.stringify(data));
-}
+toast(result.message||"رول با موفقیت ثبت شد.");
 
-el("targetUsername").value="";
+selectedRegisteredUser=null;
+
+el("selectedUserId").value="";
+el("selectedUserInfo").textContent="هنوز کاربری انتخاب نشده.";
+
+await loadRegisteredUsers();
 await loadAssignments();
+
 await loadMyRole();
 
-el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"Member");
+el("myRole").textContent=
+isOwner?"👑 Owner":(currentRole?.name||"Member");
 
 }catch(error){
+
 console.error("Assign role error:",error);
 toast("خطای رول‌دهی: "+(error.message||String(error)));
+
 }finally{
+
 button.disabled=false;
-button.textContent="ذخیره رول کاربر";
+button.textContent="ثبت رول برای کاربر انتخاب‌شده";
+
 }
+
 }
 
 /* ASSIGNMENTS */
