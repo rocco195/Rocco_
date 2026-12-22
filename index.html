@@ -16,7 +16,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif}
-button,input,select{font-family:inherit}
+button,input,select,textarea{font-family:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
 
@@ -93,8 +93,9 @@ display:flex;flex-direction:column;gap:15px
 width:38px;height:38px;border-radius:13px;
 background:linear-gradient(135deg,#a16bff,#5023a5);
 display:flex;align-items:center;justify-content:center;
-flex-shrink:0;font-weight:800
+flex-shrink:0;font-weight:800;overflow:hidden
 }
+.avatar img{width:100%;height:100%;object-fit:cover}
 .message-content{min-width:0}
 .message-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .message-top strong{font-size:14px}
@@ -191,34 +192,81 @@ border-radius:9px;margin:7px 0;cursor:pointer
 .profile-trigger{cursor:pointer!important}
 .profile-trigger:hover{filter:brightness(1.25)}
 .profile-backdrop{
-position:fixed;inset:0;z-index:9999;background:#000c;
-display:flex;align-items:center;justify-content:center;padding:20px
+position:fixed;inset:0;z-index:9999;background:#000d;
+display:flex;align-items:center;justify-content:center;padding:15px;
+overflow-y:auto
 }
 .profile-card{
-width:100%;max-width:350px;background:#191923;
-border:1px solid #493763;border-radius:20px;padding:28px 22px;
-text-align:center;position:relative;box-shadow:0 20px 80px #000b
+width:100%;max-width:390px;background:#191923;
+border:1px solid #493763;border-radius:20px;
+overflow:hidden;position:relative;box-shadow:0 20px 80px #000b;
+margin:auto
+}
+.profile-banner{
+height:125px;background:linear-gradient(130deg,#8b5cf6,#25113e);
+position:relative;background-size:cover;background-position:center
 }
 .profile-close{
-position:absolute;left:13px;top:13px;background:#302b3b;
-color:white;border:0;border-radius:8px;padding:7px 11px
+position:absolute;left:13px;top:13px;z-index:2;
+background:#17131dcc;color:white;border:1px solid #ffffff33;
+border-radius:8px;padding:7px 11px
 }
+.profile-content{padding:0 22px 22px;text-align:center}
 .profile-avatar{
-width:88px;height:88px;border-radius:26px;margin:18px auto 13px;
+width:92px;height:92px;border-radius:26px;margin:-46px auto 12px;
+position:relative;border:5px solid #191923;
 background:linear-gradient(135deg,#a16bff,#5023a5);
 display:flex;align-items:center;justify-content:center;
-font-size:34px;font-weight:800;color:white
+font-size:34px;font-weight:800;color:white;overflow:hidden
 }
-.profile-username{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-username{font-size:21px;font-weight:800;overflow-wrap:anywhere}
 .profile-role{
-display:inline-block;margin-top:10px;padding:5px 15px;
+display:inline-block;margin-top:9px;padding:5px 15px;
 border-radius:8px;background:#302542;font-size:12px;font-weight:800
 }
-.profile-label{color:#92909f;font-size:11px;margin-top:22px}
+.profile-bio{
+margin:17px 0 12px;padding:12px;background:#22212d;
+border:1px solid #302d3c;border-radius:10px;
+font-size:12px;color:#d4cede;line-height:1.9;
+overflow-wrap:anywhere;white-space:pre-wrap
+}
+.profile-stats{
+display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px
+}
+.profile-stat{
+padding:10px 5px;background:#22212d;border-radius:10px;
+border:1px solid #302d3c
+}
+.profile-stat small{display:block;color:#92909f;font-size:10px}
+.profile-stat strong{display:block;font-size:11px;margin-top:5px;overflow-wrap:anywhere}
 .profile-id{
-margin-top:20px;color:#777386;font-size:10px;
+margin-top:16px;color:#777386;font-size:10px;
 direction:ltr;overflow-wrap:anywhere
 }
+.profile-edit{
+width:100%;margin-top:15px;padding:11px;border:0;border-radius:9px;
+background:linear-gradient(120deg,#9b6aff,#6935c7);
+color:white;font-weight:700
+}
+.profile-editor{
+margin-top:16px;padding:14px;background:#22212d;
+border:1px solid #393047;border-radius:12px;text-align:right
+}
+.profile-editor h3{font-size:13px;margin:0 0 10px;color:#c9b5ff}
+.profile-editor label{display:block;font-size:11px;color:#aaa5b7;margin-top:10px}
+.profile-editor input,.profile-editor textarea{
+width:100%;padding:10px;margin-top:5px;
+background:#111119;border:1px solid #393546;border-radius:8px;
+color:white;outline:none;font-size:12px
+}
+.profile-editor textarea{resize:vertical;min-height:75px}
+.profile-editor input[type=file]{font-size:11px}
+.profile-editor .editor-actions{display:flex;gap:8px;margin-top:12px}
+.profile-editor button{flex:1;padding:10px;border:0;border-radius:8px;color:white}
+.profile-save{background:#7142c4}
+.profile-cancel{background:#393747}
+.profile-hint{font-size:10px;color:#8f899e;line-height:1.8;margin-top:8px}
 
 @media(max-width:850px){.members{display:none}}
 @media(max-width:600px){
@@ -237,6 +285,8 @@ direction:ltr;overflow-wrap:anywhere
 .message-form{padding:9px}
 .message-form button{padding:0 12px}
 .permission-grid{grid-template-columns:1fr}
+.profile-backdrop{padding:10px}
+.profile-card{max-width:100%}
 }
 </style>
 </head>
@@ -374,11 +424,53 @@ direction:ltr;overflow-wrap:anywhere
 <div id="profileModal" class="profile-backdrop hidden" onclick="closeProfileOutside(event)">
 <div class="profile-card">
 <button class="profile-close" onclick="closeProfile()">✕</button>
+
+<div class="profile-banner" id="profileBanner"></div>
+
+<div class="profile-content">
 <div class="profile-avatar" id="profileAvatar">R</div>
 <div class="profile-username" id="profileUsername">کاربر</div>
 <div class="profile-role" id="profileRole">عضو</div>
-<div class="profile-label">ROCCO COMMUNITY MEMBER</div>
+
+<div class="profile-bio" id="profileBio">هنوز بیوگرافی نوشته نشده است.</div>
+
+<div class="profile-stats">
+<div class="profile-stat">
+<small>تاریخ عضویت</small>
+<strong id="profileJoined">نامشخص</strong>
+</div>
+<div class="profile-stat">
+<small>وضعیت حساب</small>
+<strong id="profileStatus">عضو ROCCO</strong>
+</div>
+</div>
+
 <div class="profile-id" id="profileId"></div>
+
+<button class="profile-edit hidden" id="profileEditButton" onclick="toggleProfileEditor()">✏️ ویرایش پروفایل</button>
+
+<div class="profile-editor hidden" id="profileEditor">
+<h3>ویرایش پروفایل</h3>
+
+<label>بیوگرافی</label>
+<textarea id="editBio" maxlength="250" placeholder="درباره خودت بنویس..."></textarea>
+
+<label>عکس پروفایل</label>
+<input id="editAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+
+<label>تصویر بنر</label>
+<input id="editBannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+
+<div class="profile-hint">
+تصاویر باید حداکثر ۳ مگابایت باشند. فرمت‌های JPG، PNG، WEBP و GIF پشتیبانی می‌شوند.
+</div>
+
+<div class="editor-actions">
+<button class="profile-save" id="profileSaveButton" onclick="saveProfile()">ذخیره تغییرات</button>
+<button class="profile-cancel" onclick="toggleProfileEditor(false)">لغو</button>
+</div>
+</div>
+</div>
 </div>
 </div>
 
@@ -413,6 +505,11 @@ let registeredUsersCache=[];
 let selectedRegisteredUser=null;
 let memberRolesCache={};
 
+let profileCache={};
+let viewingProfileId=null;
+let viewingProfileName="کاربر";
+let profileCreatedAt=null;
+
 const PERMISSIONS=[
 ["kick_users","Kick کاربران"],
 ["ban_users","Ban کاربران"],
@@ -433,7 +530,8 @@ function toast(message){
 const t=el("toast");
 t.textContent=message;
 t.style.display="block";
-setTimeout(()=>t.style.display="none",4500);
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>t.style.display="none",4500);
 }
 
 function setAuthMessage(v){el("authMessage").textContent=v}
@@ -515,16 +613,77 @@ currentUser?.email?.split("@")[0]||"کاربر";
 
 /* PROFILE SYSTEM */
 
-function openProfile(userId,fallbackName="کاربر"){
+function safeDate(value){
+if(!value)return "نامشخص";
+const date=new Date(value);
+if(Number.isNaN(date.getTime()))return "نامشخص";
+return date.toLocaleDateString("fa-IR");
+}
+
+function setProfileImage(containerId,url,fallback){
+const box=el(containerId);
+box.innerHTML="";
+
+if(url){
+const img=document.createElement("img");
+img.src=url;
+img.alt="تصویر پروفایل";
+img.onerror=()=>{box.innerHTML="";box.textContent=fallback||"R"};
+box.append(img);
+}else{
+box.textContent=fallback||"R";
+}
+}
+
+function setProfileBanner(url){
+const banner=el("profileBanner");
+banner.style.backgroundImage=url?
+`linear-gradient(#0002,#0002),url("${url.replace(/["\\]/g,"")}"),linear-gradient(130deg,#8b5cf6,#25113e)`:
+"linear-gradient(130deg,#8b5cf6,#25113e)";
+}
+
+async function getProfileData(userId){
+if(profileCache[userId])return profileCache[userId];
+
+let result=await db.from("rocco_profiles")
+.select("bio,avatar_url,banner_url,created_at")
+.eq("user_id",userId).maybeSingle();
+
+if(result.error){
+console.warn("Profile query with created_at:",result.error.message);
+
+result=await db.from("rocco_profiles")
+.select("bio,avatar_url,banner_url")
+.eq("user_id",userId).maybeSingle();
+}
+
+if(result.error){
+console.error("Profile load:",result.error);
+return {bio:"",avatar_url:"",banner_url:"",created_at:null};
+}
+
+const profile=result.data||{
+bio:"",avatar_url:"",banner_url:"",created_at:null
+};
+
+profileCache[userId]=profile;
+return profile;
+}
+
+async function openProfile(userId,fallbackName="کاربر"){
 if(!userId)return;
 
-const profile=memberRolesCache[userId]||{};
+viewingProfileId=userId;
+viewingProfileName=fallbackName;
 
-const username=profile.username||
+const profile=await getProfileData(userId);
+const member=memberRolesCache[userId]||{};
+
+const username=member.username||
 (userId===currentUser?.id?getUsername():fallbackName);
 
-let roleName=profile.role_name||"عضو";
-let roleColor=profile.role_color||"#92909f";
+let roleName=member.role_name||"عضو";
+let roleColor=member.role_color||"#92909f";
 
 if(OWNER_IDS.includes(userId)){
 roleName="👑 Owner";
@@ -534,27 +693,134 @@ roleName=currentRole.name;
 roleColor=currentRole.color||roleColor;
 }
 
-el("profileAvatar").textContent=(username||"U").charAt(0).toUpperCase();
-el("profileUsername").textContent=username;
+setProfileImage("profileAvatar",profile.avatar_url,(username||"U").charAt(0).toUpperCase());
+setProfileBanner(profile.banner_url);
 
+el("profileUsername").textContent=username;
 el("profileRole").textContent=roleName;
 el("profileRole").style.color=roleColor;
 el("profileRole").style.border="1px solid "+roleColor;
 
+el("profileBio").textContent=profile.bio||"هنوز بیوگرافی نوشته نشده است.";
+el("profileJoined").textContent=safeDate(profile.created_at);
+el("profileStatus").textContent=OWNER_IDS.includes(userId)?"👑 Owner":"عضو ROCCO";
 el("profileId").textContent="USER ID: "+userId;
+
+const ownProfile=userId===currentUser?.id;
+el("profileEditButton").classList.toggle("hidden",!ownProfile);
+el("profileEditor").classList.add("hidden");
+el("profileEditButton").textContent="✏️ ویرایش پروفایل";
+
+el("editBio").value=profile.bio||"";
+el("editAvatarFile").value="";
+el("editBannerFile").value="";
+
 el("profileModal").classList.remove("hidden");
 }
 
 function closeProfile(){
 el("profileModal").classList.add("hidden");
+viewingProfileId=null;
 }
 
 function closeProfileOutside(event){
 if(event.target===el("profileModal"))closeProfile();
 }
 
+function toggleProfileEditor(force){
+if(viewingProfileId!==currentUser?.id)return;
+
+const editor=el("profileEditor");
+const shouldShow=typeof force==="boolean"?force:editor.classList.contains("hidden");
+
+editor.classList.toggle("hidden",!shouldShow);
+el("profileEditButton").textContent=shouldShow?"بستن ویرایش":"✏️ ویرایش پروفایل";
+}
+
+async function uploadProfileImage(file,type){
+if(!file)return null;
+
+const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+if(!allowed.includes(file.type))throw new Error("فرمت تصویر معتبر نیست.");
+
+if(file.size>3*1024*1024)throw new Error("حجم تصویر نباید بیشتر از ۳ مگابایت باشد.");
+
+const extension={
+"image/jpeg":"jpg",
+"image/png":"png",
+"image/webp":"webp",
+"image/gif":"gif"
+}[file.type];
+
+const path=`${currentUser.id}/${type}-${Date.now()}.${extension}`;
+
+const {error}=await db.storage.from("rocco-profiles").upload(path,file,{
+contentType:file.type,
+upsert:true
+});
+
+if(error)throw error;
+
+const {data}=db.storage.from("rocco-profiles").getPublicUrl(path);
+return data.publicUrl;
+}
+
+async function saveProfile(){
+if(!currentUser||viewingProfileId!==currentUser.id)return;
+
+const button=el("profileSaveButton");
+button.disabled=true;
+button.textContent="در حال ذخیره...";
+
+try{
+const existing=await getProfileData(currentUser.id);
+
+let avatarUrl=existing.avatar_url||"";
+let bannerUrl=existing.banner_url||"";
+
+const avatarFile=el("editAvatarFile").files[0];
+const bannerFile=el("editBannerFile").files[0];
+
+if(avatarFile)avatarUrl=await uploadProfileImage(avatarFile,"avatar");
+if(bannerFile)bannerUrl=await uploadProfileImage(bannerFile,"banner");
+
+const payload={
+user_id:currentUser.id,
+bio:el("editBio").value.trim(),
+avatar_url:avatarUrl,
+banner_url:bannerUrl,
+updated_at:new Date().toISOString()
+};
+
+const {error}=await db.from("rocco_profiles")
+.upsert(payload,{onConflict:"user_id"});
+
+if(error)throw error;
+
+profileCache[currentUser.id]={
+...existing,
+bio:payload.bio,
+avatar_url:avatarUrl,
+banner_url:bannerUrl
+};
+
+toast("پروفایل با موفقیت ذخیره شد.");
+await openProfile(currentUser.id,getUsername());
+
+}catch(error){
+console.error("Save profile:",error);
+toast("خطای ذخیره پروفایل: "+(error.message||String(error)));
+}finally{
+button.disabled=false;
+button.textContent="ذخیره تغییرات";
+}
+}
+
 document.addEventListener("keydown",event=>{
-if(event.key==="Escape")closeProfile();
+if(event.key==="Escape"){
+closeProfile();
+closeAdmin();
+}
 });
 
 /* OWNER */
@@ -681,7 +947,7 @@ else selectChannel(ch.name,ch.title,item);
 }
 
 async function selectChannel(channel,title,element){
-if(currentChannelType!=="text"&&livekitRoom)await leaveVoice();
+if(livekitRoom)await leaveVoice();
 
 currentChannel=channel;
 currentChannelTitle=title;
@@ -728,7 +994,17 @@ item.className="message";
 
 const avatar=document.createElement("div");
 avatar.className="avatar profile-trigger";
+
+const cachedProfile=m.user_id?profileCache[m.user_id]:null;
+
+if(cachedProfile?.avatar_url){
+const img=document.createElement("img");
+img.src=cachedProfile.avatar_url;
+img.alt="";
+avatar.append(img);
+}else{
 avatar.textContent=(m.username||"U").charAt(0).toUpperCase();
+}
 
 const content=document.createElement("div");
 content.className="message-content";
