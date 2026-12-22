@@ -59,6 +59,27 @@ button{cursor:pointer}
 .members h4{color:var(--muted);font-size:12px}
 .member{display:flex;align-items:center;gap:9px;padding:8px 3px;font-size:12px;overflow-wrap:anywhere}
 .member .avatar{width:30px;height:30px;font-size:12px}
+
+/* نمایش رول زیر اسم اعضا */
+.member-info{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  flex:1;
+}
+.member-name{
+  font-size:12px;
+  color:#f4f1ff;
+  overflow-wrap:anywhere;
+}
+.member-role{
+  font-size:10px;
+  font-weight:700;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
 .voice-panel{margin:10px 0;padding:12px;background:#242131;border-radius:12px;font-size:12px}
 .voice-panel button{width:100%;padding:9px;margin-top:7px;border:0;border-radius:8px;color:white;background:#7142c4}
 .voice-panel button.danger{background:#a53c55}
@@ -207,25 +228,11 @@ button{cursor:pointer}
 
 <h3>دادن رول به کاربر</h3>
 <input id="userSearch" placeholder="🔎 جست‌وجوی کاربران ثبت‌نام‌شده..." oninput="filterRegisteredUsers()">
-
-<div id="registeredUsers" style="max-height:230px;overflow-y:auto;margin:10px 0">
-در حال دریافت کاربران...
-</div>
-
+<div id="registeredUsers" style="max-height:230px;overflow-y:auto;margin:10px 0">در حال دریافت کاربران...</div>
 <input type="hidden" id="selectedUserId">
-
-<div id="selectedUserInfo" class="status-note">
-هنوز کاربری انتخاب نشده.
-</div>
-
-<select id="assignRole">
-<option value="">انتخاب رول</option>
-</select>
-
-<button id="assignRoleButton" onclick="assignRole()">
-ثبت رول برای کاربر انتخاب‌شده
-</button>
-
+<div id="selectedUserInfo" class="status-note">هنوز کاربری انتخاب نشده.</div>
+<select id="assignRole"><option value="">انتخاب رول</option></select>
+<button id="assignRoleButton" onclick="assignRole()">ثبت رول برای کاربر انتخاب‌شده</button>
 <div class="status-note">کاربر را از فهرست انتخاب کن، سپس رول موردنظر را ثبت کن.</div>
 
 <h3>اعضا و رول‌های اختصاص داده شده</h3>
@@ -271,9 +278,9 @@ let microphoneEnabled=true;
 let rolesCache=[];
 let channelsCache=[];
 let editingRole=null;
-
 let registeredUsersCache=[];
 let selectedRegisteredUser=null;
+let memberRolesCache={};
 
 const PERMISSIONS=[
 ["kick_users","Kick کاربران"],
@@ -378,6 +385,25 @@ if(error){console.error(error);return}
 currentRole=data?.rocco_roles||null;
 }
 
+async function loadMemberRoles(){
+const {data,error}=await db.rpc("get_rocco_member_roles");
+
+if(error){
+console.error("Member roles:",error);
+return;
+}
+
+memberRolesCache={};
+
+(data||[]).forEach(member=>{
+memberRolesCache[member.user_id]={
+username:member.username,
+role_name:member.role_name,
+role_color:member.role_color
+};
+});
+}
+
 async function openApp(){
 if(!currentUser)return;
 el("authPage").classList.add("hidden");
@@ -385,6 +411,7 @@ el("app").classList.remove("hidden");
 el("myName").textContent=getUsername();
 isOwner=await checkOwner();
 await loadMyRole();
+await loadMemberRoles();
 el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"Member");
 
 const oldButton=el("adminButton");
@@ -556,6 +583,8 @@ toast(id?"رول ویرایش شد":"رول ساخته شد");
 cancelRoleEdit();
 await loadRoles();
 await loadAssignments();
+await loadMemberRoles();
+updateVoiceMembers();
 }
 
 async function loadRoles(){
@@ -615,102 +644,72 @@ if(error)return toast("خطا در حذف: "+error.message);
 toast("رول حذف شد");
 await loadRoles();
 await loadAssignments();
+await loadMemberRoles();
+updateVoiceMembers();
 }
 
 /* REGISTERED USERS ROLE ASSIGNMENT */
 
 async function loadRegisteredUsers(){
-
 const box=el("registeredUsers");
 box.textContent="در حال دریافت کاربران...";
-
 const {data,error}=await db.rpc("get_rocco_registered_users");
-
 if(error){
 box.textContent="خطای دریافت کاربران: "+error.message;
 console.error(error);
 return;
 }
-
-const {data:assignments,error:assignmentError}=
-await db.rpc("get_rocco_role_assignments");
-
+const {data:assignments,error:assignmentError}=await db.rpc("get_rocco_role_assignments");
 if(assignmentError){
 box.textContent="خطای دریافت رول‌ها: "+assignmentError.message;
 console.error(assignmentError);
 return;
 }
-
 registeredUsersCache=(data||[]).map(user=>{
-
 const assigned=(assignments||[]).find(member=>
 (member.username||"").toLowerCase()===(user.username||"").toLowerCase()
 );
-
 return {
 ...user,
-role:assigned?{
-name:assigned.role_name,
-color:assigned.role_color
-}:null
+role:assigned?{name:assigned.role_name,color:assigned.role_color}:null
 };
-
 });
-
 renderRegisteredUsers();
 }
 
 function renderRegisteredUsers(search=""){
-
 const box=el("registeredUsers");
 box.innerHTML="";
-
 const filtered=registeredUsersCache.filter(user=>
 (user.username||"").toLowerCase().includes(search.toLowerCase())
 );
-
 if(!filtered.length){
 box.textContent="کاربری پیدا نشد.";
 return;
 }
-
 filtered.forEach(user=>{
-
 const row=document.createElement("div");
 row.className="registered-user";
-
 const selected=selectedRegisteredUser?.user_id===user.user_id;
-
 if(selected)row.classList.add("selected");
-
 const info=document.createElement("div");
-
 const name=document.createElement("div");
 name.className="registered-user-name";
 name.textContent=user.username||"کاربر";
-
 const role=document.createElement("div");
 role.className="registered-user-role";
 role.textContent=user.role?.name||"بدون رول";
-
 if(user.role?.color)role.style.color=user.role.color;
-
 info.append(name,role);
-
 const button=document.createElement("button");
 button.textContent=selected?"انتخاب شده":"انتخاب";
-
 button.onclick=(event)=>{
 event.stopPropagation();
 selectRegisteredUser(user);
 };
-
 row.append(info,button);
-
 row.onclick=()=>selectRegisteredUser(user);
-
 box.append(row);
-
 });
 }
 
@@ -719,114 +718,73 @@ renderRegisteredUsers(el("userSearch").value.trim());
 }
 
 function selectRegisteredUser(user){
-
 selectedRegisteredUser=user;
-
 el("selectedUserId").value=user.user_id;
-
-el("selectedUserInfo").textContent=
-"کاربر انتخاب‌شده: "+user.username;
-
+el("selectedUserInfo").textContent="کاربر انتخاب‌شده: "+user.username;
 renderRegisteredUsers(el("userSearch").value.trim());
-
 }
 
 async function assignRole(){
-
 if(!isOwner)return toast("دسترسی غیرمجاز");
-
 const userId=el("selectedUserId").value;
 const roleId=el("assignRole").value;
 const button=el("assignRoleButton");
-
 if(!userId)return toast("ابتدا یک کاربر انتخاب کن.");
 if(!roleId)return toast("ابتدا یک رول انتخاب کن.");
-
 button.disabled=true;
 button.textContent="در حال ثبت رول...";
-
 try{
-
-const {data,error}=await db.rpc(
-"assign_rocco_role_by_user_id",
-{
+const {data,error}=await db.rpc("assign_rocco_role_by_user_id",{
 p_user_id:userId,
 p_role_id:roleId
-}
-);
-
+});
 if(error)throw error;
-
 let result=data;
-
 if(typeof result==="string"){
 try{result=JSON.parse(result)}catch(_){}
 }
-
-if(!result?.success){
-throw new Error(result?.message||"ثبت رول ناموفق بود.");
-}
-
+if(!result?.success)throw new Error(result?.message||"ثبت رول ناموفق بود.");
 toast(result.message||"رول با موفقیت ثبت شد.");
-
 selectedRegisteredUser=null;
-
 el("selectedUserId").value="";
 el("selectedUserInfo").textContent="هنوز کاربری انتخاب نشده.";
-
 await loadRegisteredUsers();
 await loadAssignments();
-
+await loadMemberRoles();
+updateVoiceMembers();
 await loadMyRole();
-
-el("myRole").textContent=
-isOwner?"👑 Owner":(currentRole?.name||"Member");
-
+el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"Member");
 }catch(error){
-
 console.error("Assign role error:",error);
 toast("خطای رول‌دهی: "+(error.message||String(error)));
-
 }finally{
-
 button.disabled=false;
 button.textContent="ثبت رول برای کاربر انتخاب‌شده";
-
 }
-
 }
 
 /* ASSIGNMENTS */
 
 async function loadAssignments(){
 const {data,error}=await db.rpc("get_rocco_role_assignments");
-
 if(error){
 el("assignmentsList").textContent="خطای دریافت اعضا: "+error.message;
 console.error(error);
 return;
 }
-
 el("assignmentsList").innerHTML="";
-
 (data||[]).forEach(member=>{
 const row=document.createElement("div");
 row.className="assigned-item";
-
 const name=document.createElement("span");
 name.textContent=member.username||"کاربر";
-
 const role=document.createElement("span");
 role.textContent=member.role_name||"بدون رول";
 role.style.color=member.role_color||"#aaa";
-
 row.append(name,role);
 el("assignmentsList").append(row);
 });
-
-if(!data?.length){
-el("assignmentsList").textContent="هنوز عضوی رولی دریافت نکرده.";
-}
+if(!data?.length)el("assignmentsList").textContent="هنوز عضوی رولی دریافت نکرده.";
 }
 
 /* CHANNEL MANAGEMENT */
@@ -969,22 +927,48 @@ list.innerHTML='<div style="color:#888;font-size:12px">هنوز کسی در وی
 voiceList.textContent="";
 return;
 }
-const participants=[livekitRoom.localParticipant,...Array.from(livekitRoom.remoteParticipants.values())];
+
+const participants=[
+livekitRoom.localParticipant,
+...Array.from(livekitRoom.remoteParticipants.values())
+];
+
 list.innerHTML="";
 voiceList.innerHTML="";
+
 participants.forEach(p=>{
-const name=p.identity===currentUser.id?getUsername()+" (تو)":p.identity;
+const profile=memberRolesCache[p.identity]||{};
+const name=profile.username||
+(p.identity===currentUser.id?getUsername():p.identity);
+const roleName=profile.role_name||"عضو";
+const roleColor=profile.role_color||"#92909f";
+
 const item=document.createElement("div");
 item.className="member";
+
 const avatar=document.createElement("div");
 avatar.className="avatar";
 avatar.textContent=name.charAt(0).toUpperCase();
-const label=document.createElement("span");
-label.textContent=name;
-item.append(avatar,label);
+
+const info=document.createElement("div");
+info.className="member-info";
+
+const nameElement=document.createElement("strong");
+nameElement.className="member-name";
+nameElement.textContent=name+(p.identity===currentUser.id?" (تو)":"");
+
+const roleElement=document.createElement("span");
+roleElement.className="member-role";
+roleElement.textContent=roleName;
+roleElement.style.color=roleColor;
+
+info.append(nameElement,roleElement);
+item.append(avatar,info);
 list.append(item);
+
 const line=document.createElement("div");
-line.textContent="● "+name;
+line.textContent="● "+name+" — "+roleName;
+line.style.color=roleColor;
 voiceList.append(line);
 });
 }
