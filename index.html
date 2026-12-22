@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -36,7 +37,7 @@ button{cursor:pointer}
 .channel.active{background:#39275b;color:white}
 .user-panel{padding:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:6px}
 .user-info{min-width:0;font-size:12px;overflow:hidden}
-.user-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-info strong{display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;max-width:110px}
 .user-info span{color:var(--muted)}
 .logout{border:0;background:#35212b;color:#ff9b9b;padding:8px;border-radius:8px}
 .chat-area{flex:1;min-width:0;display:flex;flex-direction:column;background:#15151d}
@@ -92,10 +93,11 @@ button{cursor:pointer}
 .registered-user.selected{border-color:#a16bff}
 .registered-user-name{font-weight:700;font-size:13px}
 .registered-user-role{font-size:11px;color:var(--muted);margin-top:4px}
-
 /* PROFILE */
 .profile-trigger{cursor:pointer!important}
 .profile-trigger:hover{filter:brightness(1.25)}
+.profile-open-btn{width:23px;height:23px;min-width:23px;padding:0;margin-right:3px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #7652a8;border-radius:7px;background:#302344;color:#d7bdff;font-size:13px;cursor:pointer;vertical-align:middle;transition:.2s}
+.profile-open-btn:hover{background:#7544bd;color:white;transform:scale(1.08)}
 .profile-backdrop{position:fixed;inset:0;z-index:9999;background:#000d;display:flex;align-items:center;justify-content:center;padding:15px;overflow-y:auto}
 .profile-card{width:100%;max-width:390px;background:#191923;border:1px solid #493763;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 20px 80px #000b;margin:auto}
 .profile-banner{height:125px;background:linear-gradient(130deg,#8b5cf6,#25113e);position:relative;background-size:cover;background-position:center}
@@ -125,13 +127,23 @@ button{cursor:pointer}
 .profile-hint{font-size:10px;color:#8f899e;line-height:1.8;margin-top:8px}
 @media(max-width:850px){.members{display:none}}
 @media(max-width:600px){
-.server-bar{width:49px;padding:10px 5px}.server-logo,.server-dot{width:37px;height:37px}
-.sidebar{width:145px}.server-title{font-size:13px;padding:15px 7px}
-.channel-list{padding:8px 5px}.channel{font-size:11px;padding:8px 5px}
-.category{font-size:10px}.user-panel{padding:7px;flex-wrap:wrap}.user-info{width:100%}
-.logout{width:100%}.chat-header{padding:0 10px;font-size:13px}
-.messages{padding:11px}.message-form{padding:9px}.message-form button{padding:0 12px}
-.permission-grid{grid-template-columns:1fr}.profile-backdrop{padding:10px}.profile-card{max-width:100%}
+.server-bar{width:49px;padding:10px 5px}
+.server-logo,.server-dot{width:37px;height:37px}
+.sidebar{width:145px}
+.server-title{font-size:13px;padding:15px 7px}
+.channel-list{padding:8px 5px}
+.channel{font-size:11px;padding:8px 5px}
+.category{font-size:10px}
+.user-panel{padding:7px;flex-wrap:wrap}
+.user-info{width:100%}
+.logout{width:100%}
+.chat-header{padding:0 10px;font-size:13px}
+.messages{padding:11px}
+.message-form{padding:9px}
+.message-form button{padding:0 12px}
+.permission-grid{grid-template-columns:1fr}
+.profile-backdrop{padding:10px}
+.profile-card{max-width:100%}
 }
 </style>
 </head>
@@ -250,6 +262,7 @@ button{cursor:pointer}
 </div>
 </div>
 </div>
+
 <div id="toast"></div>
 
 <script>
@@ -272,6 +285,7 @@ const PERMISSIONS=[
 ["delete_voice","حذف ویس"],["create_text","ساخت گفت‌وگو"],["delete_text","حذف گفت‌وگو"],
 ["manage_messages","مدیریت پیام‌ها"],["view_logs","مشاهده لاگ‌ها"]
 ];
+
 function el(id){return document.getElementById(id)}
 function toast(message){
 const t=el("toast");t.textContent=message;t.style.display="block";
@@ -291,6 +305,7 @@ if(error)return setAuthMessage(error.message);
 if(data.session){currentUser=data.user;await openApp()}
 else setAuthMessage("حساب ساخته شد. اگر تأیید ایمیل فعاله، ایمیلت رو تأیید کن.");
 }
+
 async function login(){
 const email=el("loginEmail").value.trim(),password=el("loginPassword").value;
 if(!email||!password)return setAuthMessage("ایمیل و رمز عبور رو وارد کن.");
@@ -299,15 +314,35 @@ const {data,error}=await db.auth.signInWithPassword({email,password});
 if(error)return setAuthMessage(error.message);
 currentUser=data.user;await openApp();
 }
+
 async function logout(){
 await leaveVoice();await db.auth.signOut();currentUser=null;
 if(chatTimer)clearInterval(chatTimer);
 el("app").classList.add("hidden");el("authPage").classList.remove("hidden");
 }
+
 function getUsername(){return currentUser?.user_metadata?.username||currentUser?.email?.split("@")[0]||"کاربر"}
 function safeDate(value){
-if(!value)return "نامشخص";const d=new Date(value);
+if(!value)return "نامشخص";
+const d=new Date(value);
 return Number.isNaN(d.getTime())?"نامشخص":d.toLocaleDateString("fa-IR");
+}
+
+/* PROFILE ICON */
+function createProfileButton(userId,username,onOpen){
+const button=document.createElement("button");
+button.type="button";
+button.className="profile-open-btn";
+button.textContent="👤";
+button.title="مشاهده پروفایل";
+button.setAttribute("aria-label","مشاهده پروفایل "+(username||"کاربر"));
+button.addEventListener("click",event=>{
+event.preventDefault();
+event.stopPropagation();
+if(typeof onOpen==="function")onOpen();
+else if(userId)openProfile(userId,username||"کاربر");
+});
+return button;
 }
 
 /* PROFILE */
@@ -319,12 +354,14 @@ img.onerror=()=>{box.innerHTML="";box.textContent=fallback||"R"};
 box.append(img);
 }else box.textContent=fallback||"R";
 }
+
 function setProfileBanner(url){
 const banner=el("profileBanner");
 banner.style.backgroundImage=url
-?`linear-gradient(#0002,#0002),url(${JSON.stringify(url)}),linear-gradient(130deg,#8b5cf6,#25113e)`
+?`linear-gradient(#0002,#0002),url("${url.replace(/["\\]/g,"\\$&")}"),linear-gradient(130deg,#8b5cf6,#25113e)`
 :"linear-gradient(130deg,#8b5cf6,#25113e)";
 }
+
 async function getProfileData(userId,force=false){
 if(!userId)return {bio:"",avatar_url:"",banner_url:"",created_at:null};
 if(!force&&profileCache[userId])return profileCache[userId];
@@ -341,12 +378,14 @@ console.error("Profile load:",result.error);
 return profileCache[userId]||{bio:"",avatar_url:"",banner_url:"",created_at:null};
 }
 const p=result.data||{bio:"",avatar_url:"",banner_url:"",created_at:null};
-profileCache[userId]=p;return p;
+profileCache[userId]=p;
+return p;
 })();
-const value=await profileRequestCache[userId];delete profileRequestCache[userId];return value;
+const value=await profileRequestCache[userId];
+delete profileRequestCache[userId];
+return value;
 }
 
-/* بارگذاری گروهی پروفایل‌ها برای آواتار پیام‌ها */
 async function preloadProfiles(userIds){
 const ids=[...new Set((userIds||[]).filter(Boolean))].filter(id=>!profileCache[id]);
 if(!ids.length)return;
@@ -355,12 +394,14 @@ const {data,error}=await db.from("rocco_profiles")
 if(error){console.warn("Preload profiles:",error.message);return}
 (data||[]).forEach(p=>{profileCache[p.user_id]=p});
 }
+
 function getMemberInfo(userId,username){
 const m=memberRolesCache[userId]||{};
 let roleName=m.role_name||"عضو",roleColor=m.role_color||"#92909f";
 if(OWNER_IDS.includes(userId)){roleName="👑 Owner";roleColor="#f5c451"}
 return {username:m.username||username||"کاربر",roleName,roleColor};
 }
+
 async function openProfile(userId,fallbackName="کاربر"){
 if(!userId)return;
 viewingProfileId=userId;
@@ -369,6 +410,7 @@ const member=getMemberInfo(userId,fallbackName);
 const username=userId===currentUser?.id?getUsername():member.username;
 let roleName=member.roleName,roleColor=member.roleColor;
 if(userId===currentUser?.id&&currentRole&&!isOwner){roleName=currentRole.name;roleColor=currentRole.color||roleColor}
+
 setProfileImage("profileAvatar",profile.avatar_url,(username||"U").charAt(0).toUpperCase());
 setProfileBanner(profile.banner_url);
 el("profileUsername").textContent=username;
@@ -376,25 +418,30 @@ el("profileRole").textContent=roleName;
 el("profileRole").style.color=roleColor;
 el("profileRole").style.border="1px solid "+roleColor;
 el("profileBio").textContent=profile.bio||"هنوز بیوگرافی نوشته نشده است.";
-el("profileJoined").textContent=safeDate(profile.created_at||currentUser?.created_at&&userId===currentUser.id?currentUser.created_at:profile.created_at);
+el("profileJoined").textContent=safeDate(profile.created_at||(userId===currentUser?.id?currentUser.created_at:null));
 el("profileStatus").textContent=OWNER_IDS.includes(userId)?"👑 Owner":"عضو ROCCO";
 el("profileId").textContent="USER ID: "+userId;
+
 const own=userId===currentUser?.id;
 el("profileEditButton").classList.toggle("hidden",!own);
 el("profileEditor").classList.add("hidden");
 el("profileEditButton").textContent="✏️ ویرایش پروفایل";
 el("editBio").value=profile.bio||"";
-el("editAvatarFile").value="";el("editBannerFile").value="";
+el("editAvatarFile").value="";
+el("editBannerFile").value="";
 el("profileModal").classList.remove("hidden");
 }
+
 function closeProfile(){el("profileModal").classList.add("hidden");viewingProfileId=null}
 function closeProfileOutside(e){if(e.target===el("profileModal"))closeProfile()}
+
 function toggleProfileEditor(force){
 if(viewingProfileId!==currentUser?.id)return;
 const editor=el("profileEditor"),show=typeof force==="boolean"?force:editor.classList.contains("hidden");
 editor.classList.toggle("hidden",!show);
 el("profileEditButton").textContent=show?"بستن ویرایش":"✏️ ویرایش پروفایل";
 }
+
 async function uploadProfileImage(file,type){
 if(!file)return null;
 const allowed=["image/jpeg","image/png","image/webp","image/gif"];
@@ -406,6 +453,7 @@ const {error}=await db.storage.from("rocco-profiles").upload(path,file,{contentT
 if(error)throw error;
 return db.storage.from("rocco-profiles").getPublicUrl(path).data.publicUrl;
 }
+
 async function saveProfile(){
 if(!currentUser||viewingProfileId!==currentUser.id)return;
 const button=el("profileSaveButton");button.disabled=true;button.textContent="در حال ذخیره...";
@@ -422,9 +470,13 @@ profileCache[currentUser.id]={...existing,...payload};
 toast("پروفایل با موفقیت ذخیره شد.");
 await openProfile(currentUser.id,getUsername());
 await loadMessages();
-}catch(error){console.error(error);toast("خطای ذخیره پروفایل: "+(error.message||String(error)))}
-finally{button.disabled=false;button.textContent="ذخیره تغییرات"}
+}catch(error){
+console.error(error);toast("خطای ذخیره پروفایل: "+(error.message||String(error)));
+}finally{
+button.disabled=false;button.textContent="ذخیره تغییرات";
 }
+}
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeProfile();closeAdmin()}});
 
 /* OWNER + ROLE */
@@ -435,31 +487,54 @@ const {data,error}=await db.rpc("is_rocco_owner");
 if(error){console.error("Owner check:",error);return false}
 return data===true;
 }
+
 async function loadMyRole(){
 currentRole=null;
 const {data,error}=await db.from("rocco_members").select("role_id,rocco_roles(name,color,permissions)").eq("user_id",currentUser.id).maybeSingle();
 if(error){console.error(error);return}
 currentRole=data?.rocco_roles||null;
 }
+
 async function loadMemberRoles(){
 const {data,error}=await db.rpc("get_rocco_member_roles");
 if(error){console.error("Member roles:",error);return}
 memberRolesCache={};
 (data||[]).forEach(m=>memberRolesCache[m.user_id]={username:m.username,role_name:m.role_name,role_color:m.role_color});
 }
+
 async function openApp(){
 if(!currentUser)return;
-el("authPage").classList.add("hidden");el("app").classList.remove("hidden");
-el("myName").textContent=getUsername();el("myName").classList.add("profile-trigger");
+el("authPage").classList.add("hidden");
+el("app").classList.remove("hidden");
+
+el("myName").textContent=getUsername();
+el("myName").classList.add("profile-trigger");
 el("myName").onclick=()=>openProfile(currentUser.id,getUsername());
-isOwner=await checkOwner();await loadMyRole();await loadMemberRoles();
+
+/* آیکون پروفایل کنار نام خود کاربر */
+const myName=el("myName");
+if(!el("myProfileButton")){
+const myButton=createProfileButton(currentUser.id,getUsername());
+myButton.id="myProfileButton";
+myName.insertAdjacentElement("afterend",myButton);
+}
+
+isOwner=await checkOwner();
+await loadMyRole();
+await loadMemberRoles();
 el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"عضو");
+
 const old=el("adminButton");if(old)old.remove();
 if(isOwner){
-const btn=document.createElement("button");btn.className="admin-button";btn.textContent="⚙️ پنل مدیریت";
-btn.onclick=openAdmin;btn.id="adminButton";document.querySelector(".channel-list").append(btn);
+const btn=document.createElement("button");
+btn.className="admin-button";
+btn.textContent="⚙️ پنل مدیریت";
+btn.onclick=openAdmin;
+btn.id="adminButton";
+document.querySelector(".channel-list").append(btn);
 }
-await loadChannels();await loadMessages();
+await loadChannels();
+await loadMessages();
 if(chatTimer)clearInterval(chatTimer);
 chatTimer=setInterval(()=>{loadMessages()},5000);
 }
@@ -468,10 +543,13 @@ chatTimer=setInterval(()=>{loadMessages()},5000);
 async function loadChannels(){
 const {data,error}=await db.from("rocco_channels").select("*").order("created_at",{ascending:true});
 if(error){toast("خطای دریافت کانال‌ها: "+error.message);return}
-channelsCache=data||[];renderChannels();
+channelsCache=data||[];
+renderChannels();
 }
+
 function renderChannels(){
-const texts=el("textChannels"),voices=el("voiceChannels");texts.innerHTML="";voices.innerHTML="";
+const texts=el("textChannels"),voices=el("voiceChannels");
+texts.innerHTML="";voices.innerHTML="";
 channelsCache.forEach(ch=>{
 const item=document.createElement("div");
 item.className="channel"+(ch.name===currentChannel&&ch.type==="text"?" active":"");
@@ -480,12 +558,14 @@ item.onclick=()=>{if(ch.type==="voice")joinVoice(ch.name);else selectChannel(ch.
 (ch.type==="voice"?voices:texts).append(item);
 });
 }
+
 async function selectChannel(channel,title,item){
 if(livekitRoom)await leaveVoice();
 currentChannel=channel;currentChannelTitle=title;currentChannelType="text";
 document.querySelectorAll(".channel").forEach(x=>x.classList.remove("active"));
 if(item)item.classList.add("active");
-el("channelTitle").textContent=title;el("channelIcon").textContent="#";
+el("channelTitle").textContent=title;
+el("channelIcon").textContent="#";
 el("messageInput").placeholder="پیامت رو در "+title+" بنویس...";
 el("messageForm").classList.remove("hidden");
 await loadMessages();
@@ -497,30 +577,54 @@ if(!currentUser||currentChannelType!=="text")return;
 const box=el("messages");
 const {data,error}=await db.from("rocco_messages").select("*").eq("channel",currentChannel).order("created_at",{ascending:true}).limit(100);
 if(error){box.textContent="خطای دریافت پیام‌ها: "+error.message;return}
-if(!data?.length){box.innerHTML='<div style="text-align:center;color:#888;margin-top:50px">هنوز پیامی وجود نداره. اولین پیام رو بفرست!</div>';return}
+if(!data?.length){
+box.innerHTML='<div style="text-align:center;color:#888;margin-top:50px">هنوز پیامی وجود نداره. اولین پیام رو بفرست!</div>';
+return;
+}
 await preloadProfiles(data.map(m=>m.user_id));
 box.innerHTML="";
 data.forEach(m=>{
 const item=document.createElement("div");item.className="message";
 const avatar=document.createElement("div");avatar.className="avatar profile-trigger";
 const p=m.user_id?profileCache[m.user_id]:null;
-if(p?.avatar_url){const img=document.createElement("img");img.src=p.avatar_url;img.alt="";img.onerror=()=>{avatar.innerHTML="";avatar.textContent=(m.username||"U").charAt(0).toUpperCase()};avatar.append(img)}
-else avatar.textContent=(m.username||"U").charAt(0).toUpperCase();
+if(p?.avatar_url){
+const img=document.createElement("img");img.src=p.avatar_url;img.alt="";
+img.onerror=()=>{avatar.innerHTML="";avatar.textContent=(m.username||"U").charAt(0).toUpperCase()};
+avatar.append(img);
+}else avatar.textContent=(m.username||"U").charAt(0).toUpperCase();
+
 const content=document.createElement("div");content.className="message-content";
 const top=document.createElement("div");top.className="message-top";
 const name=document.createElement("strong");name.className="profile-trigger";
-const info=getMemberInfo(m.user_id,m.username);name.textContent=info.username;
-const role=document.createElement("span");role.className="role-tag";role.textContent=info.roleName;
-role.style.color=info.roleColor;role.style.border="1px solid "+info.roleColor+"55";
-const time=document.createElement("time");time.textContent=new Date(m.created_at).toLocaleString("fa-IR");
+const info=getMemberInfo(m.user_id,m.username);
+name.textContent=info.username;
+
+const role=document.createElement("span");role.className="role-tag";
+role.textContent=info.roleName;
+role.style.color=info.roleColor;
+role.style.border="1px solid "+info.roleColor+"55";
+
+const time=document.createElement("time");
+time.textContent=new Date(m.created_at).toLocaleString("fa-IR");
+
 const open=()=>m.user_id?openProfile(m.user_id,m.username||"کاربر"):toast("شناسه این پیام موجود نیست.");
-name.onclick=open;avatar.onclick=open;
-top.append(name,role,time);
-const text=document.createElement("div");text.className="message-text";text.textContent=m.content;
-content.append(top,text);item.append(avatar,content);box.append(item);
+name.onclick=open;
+avatar.onclick=open;
+
+/* آیکون پروفایل کنار نام فرستنده */
+const profileButton=createProfileButton(m.user_id,info.username,open);
+top.append(name,profileButton,role,time);
+
+const text=document.createElement("div");
+text.className="message-text";
+text.textContent=m.content;
+content.append(top,text);
+item.append(avatar,content);
+box.append(item);
 });
 box.scrollTop=box.scrollHeight;
 }
+
 el("messageForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const input=el("messageInput"),content=input.value.trim();
@@ -529,7 +633,8 @@ input.disabled=true;
 const {error}=await db.from("rocco_messages").insert({channel:currentChannel,user_id:currentUser.id,username:getUsername(),content});
 input.disabled=false;
 if(error){toast("خطا در ارسال: "+error.message);return}
-input.value="";await loadMessages();
+input.value="";
+await loadMessages();
 });
 
 /* ADMIN */
@@ -542,18 +647,34 @@ const span=document.createElement("span");span.textContent=label;
 wrap.append(input,span);el("permissionGrid").append(wrap);
 });
 }
+
 function getPermissions(){
-const result={};document.querySelectorAll("[data-permission]").forEach(i=>result[i.dataset.permission]=i.checked);return result;
+const result={};
+document.querySelectorAll("[data-permission]").forEach(i=>result[i.dataset.permission]=i.checked);
+return result;
 }
+
 async function openAdmin(){
 if(!isOwner)return toast("دسترسی غیرمجاز");
-el("adminModal").classList.remove("hidden");el("adminIdentity").textContent="وارد شده به‌عنوان: "+getUsername()+" | Owner";
-renderPermissionGrid();await loadRoles();await loadAssignments();await loadRegisteredUsers();await loadChannelsAdmin();
+el("adminModal").classList.remove("hidden");
+el("adminIdentity").textContent="وارد شده به‌عنوان: "+getUsername()+" | Owner";
+renderPermissionGrid();
+await loadRoles();
+await loadAssignments();
+await loadRegisteredUsers();
+await loadChannelsAdmin();
 }
+
 function closeAdmin(){el("adminModal").classList.add("hidden")}
+
 function cancelRoleEdit(){
-editingRole=null;el("editingRoleId").value="";el("roleName").value="";el("roleColor").value="#8b5cf6";renderPermissionGrid();
+editingRole=null;
+el("editingRoleId").value="";
+el("roleName").value="";
+el("roleColor").value="#8b5cf6";
+renderPermissionGrid();
 }
+
 async function saveRole(){
 if(!isOwner)return;
 const name=el("roleName").value.trim(),color=el("roleColor").value,permissions=getPermissions(),id=el("editingRoleId").value;
@@ -561,19 +682,24 @@ if(!name)return toast("نام رول رو وارد کن.");
 const payload={name,color,permissions};
 const result=id?await db.from("rocco_roles").update(payload).eq("id",id):await db.from("rocco_roles").insert(payload);
 if(result.error)return toast("خطای ذخیره رول: "+result.error.message);
-toast(id?"رول ویرایش شد":"رول ساخته شد");cancelRoleEdit();
+toast(id?"رول ویرایش شد":"رول ساخته شد");
+cancelRoleEdit();
 await loadRoles();await loadAssignments();await loadMemberRoles();updateVoiceMembers();
 }
+
 async function loadRoles(){
 const {data,error}=await db.from("rocco_roles").select("*").order("created_at");
 if(error){el("rolesList").textContent="خطا: "+error.message;return}
-rolesCache=data||[];el("rolesList").innerHTML="";el("assignRole").innerHTML='<option value="">انتخاب رول</option>';
+rolesCache=data||[];
+el("rolesList").innerHTML="";
+el("assignRole").innerHTML='<option value="">انتخاب رول</option>';
 rolesCache.forEach(role=>{
 const option=document.createElement("option");option.value=role.id;option.textContent=role.name;el("assignRole").append(option);
 const row=document.createElement("div");row.className="role-item";
 const label=document.createElement("div");label.className="role-name";
 const dot=document.createElement("span");dot.className="color-dot";dot.style.background=role.color;
-const title=document.createElement("span");title.textContent=role.name;label.append(dot,title);
+const title=document.createElement("span");title.textContent=role.name;
+label.append(dot,title);
 const actions=document.createElement("div");actions.className="modal-row";
 const edit=document.createElement("button");edit.textContent="ویرایش";edit.onclick=()=>editRole(role.id);
 const del=document.createElement("button");del.textContent="حذف";del.className="danger";del.onclick=()=>deleteRole(role.id);
@@ -581,16 +707,19 @@ actions.append(edit,del);row.append(label,actions);el("rolesList").append(row);
 });
 if(!rolesCache.length)el("rolesList").textContent="هنوز رولی ساخته نشده.";
 }
+
 function editRole(id){
 const r=rolesCache.find(x=>x.id===id);if(!r)return;
 editingRole=r;el("editingRoleId").value=r.id;el("roleName").value=r.name;el("roleColor").value=r.color||"#8b5cf6";
 renderPermissionGrid(r.permissions||{});el("roleName").scrollIntoView({behavior:"smooth"});
 }
+
 async function deleteRole(id){
 if(!isOwner||!confirm("این رول حذف شود؟"))return;
 const {error}=await db.from("rocco_roles").delete().eq("id",id);
 if(error)return toast("خطا در حذف: "+error.message);
-toast("رول حذف شد");await loadRoles();await loadAssignments();await loadMemberRoles();updateVoiceMembers();
+toast("رول حذف شد");
+await loadRoles();await loadAssignments();await loadMemberRoles();updateVoiceMembers();
 }
 
 /* REGISTERED USERS */
@@ -606,28 +735,35 @@ return {...user,role:assigned?{name:assigned.role_name,color:assigned.role_color
 });
 renderRegisteredUsers();
 }
+
 function renderRegisteredUsers(search=""){
 const box=el("registeredUsers");box.innerHTML="";
 const filtered=registeredUsersCache.filter(u=>(u.username||"").toLowerCase().includes(search.toLowerCase()));
 if(!filtered.length){box.textContent="کاربری پیدا نشد.";return}
 filtered.forEach(user=>{
 const row=document.createElement("div");row.className="registered-user";
-const selected=selectedRegisteredUser?.user_id===user.user_id;if(selected)row.classList.add("selected");
+const selected=selectedRegisteredUser?.user_id===user.user_id;
+if(selected)row.classList.add("selected");
 const info=document.createElement("div"),name=document.createElement("div"),role=document.createElement("div");
 name.className="registered-user-name";name.textContent=user.username||"کاربر";
-role.className="registered-user-role";role.textContent=user.role?.name||"بدون رول";if(user.role?.color)role.style.color=user.role.color;
+role.className="registered-user-role";role.textContent=user.role?.name||"بدون رول";
+if(user.role?.color)role.style.color=user.role.color;
 info.append(name,role);
 const button=document.createElement("button");button.textContent=selected?"انتخاب شده":"انتخاب";
 button.onclick=e=>{e.stopPropagation();selectRegisteredUser(user)};
 row.append(info,button);row.onclick=()=>selectRegisteredUser(user);box.append(row);
 });
 }
+
 function filterRegisteredUsers(){renderRegisteredUsers(el("userSearch").value.trim())}
+
 function selectRegisteredUser(user){
-selectedRegisteredUser=user;el("selectedUserId").value=user.user_id;
+selectedRegisteredUser=user;
+el("selectedUserId").value=user.user_id;
 el("selectedUserInfo").textContent="کاربر انتخاب‌شده: "+user.username;
 renderRegisteredUsers(el("userSearch").value.trim());
 }
+
 async function assignRole(){
 if(!isOwner)return toast("دسترسی غیرمجاز");
 const userId=el("selectedUserId").value,roleId=el("assignRole").value,button=el("assignRoleButton");
@@ -637,16 +773,24 @@ button.disabled=true;button.textContent="در حال ثبت رول...";
 try{
 const {data,error}=await db.rpc("assign_rocco_role_by_user_id",{p_user_id:userId,p_role_id:roleId});
 if(error)throw error;
-let result=data;if(typeof result==="string"){try{result=JSON.parse(result)}catch(_){}}
+let result=data;
+if(typeof result==="string"){try{result=JSON.parse(result)}catch(_){}}
 if(!result?.success)throw new Error(result?.message||"ثبت رول ناموفق بود.");
 toast(result.message||"رول با موفقیت ثبت شد.");
-selectedRegisteredUser=null;el("selectedUserId").value="";el("selectedUserInfo").textContent="هنوز کاربری انتخاب نشده.";
-await loadRegisteredUsers();await loadAssignments();await loadMemberRoles();updateVoiceMembers();await loadMyRole();
+selectedRegisteredUser=null;
+el("selectedUserId").value="";
+el("selectedUserInfo").textContent="هنوز کاربری انتخاب نشده.";
+await loadRegisteredUsers();await loadAssignments();await loadMemberRoles();updateVoiceMembers();
+await loadMyRole();
 el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"عضو");
 await loadMessages();
-}catch(error){console.error(error);toast("خطای رول‌دهی: "+(error.message||String(error)))}
-finally{button.disabled=false;button.textContent="ثبت رول برای کاربر انتخاب‌شده"}
+}catch(error){
+console.error(error);toast("خطای رول‌دهی: "+(error.message||String(error)));
+}finally{
+button.disabled=false;button.textContent="ثبت رول برای کاربر انتخاب‌شده";
 }
+}
+
 async function loadAssignments(){
 const {data,error}=await db.rpc("get_rocco_role_assignments");
 if(error){el("assignmentsList").textContent="خطای دریافت اعضا: "+error.message;return}
@@ -668,9 +812,11 @@ const title=el("channelTitleInput").value.trim(),type=el("channelType").value;
 if(!name||!title)return toast("نام و عنوان کانال رو وارد کن.");
 const {error}=await db.from("rocco_channels").insert({name,title,type});
 if(error)return toast("خطای ساخت کانال: "+error.message);
-toast("کانال ساخته شد");el("channelName").value="";el("channelTitleInput").value="";
+toast("کانال ساخته شد");
+el("channelName").value="";el("channelTitleInput").value="";
 await loadChannels();await loadChannelsAdmin();
 }
+
 async function loadChannelsAdmin(){
 el("channelsList").innerHTML="";
 channelsCache.forEach(ch=>{
@@ -680,6 +826,7 @@ const del=document.createElement("button");del.className="danger";del.textConten
 row.append(label,del);el("channelsList").append(row);
 });
 }
+
 async function deleteChannel(id){
 if(!isOwner||!confirm("این کانال حذف شود؟"))return;
 const channel=channelsCache.find(c=>c.id===id);
@@ -694,6 +841,7 @@ async function getLiveKit(){
 if(!livekitModule)livekitModule=await import("https://esm.sh/livekit-client@2.15.6");
 return livekitModule;
 }
+
 async function joinVoice(roomName){
 if(!currentUser)return toast("ابتدا وارد حساب شو.");
 if(livekitRoom){if(livekitRoom.name===roomName)return;await leaveVoice()}
@@ -718,7 +866,8 @@ await room.connect(LIVEKIT_URL,data.token);
 await room.localParticipant.setMicrophoneEnabled(true);
 microphoneEnabled=true;currentChannel=roomName;currentChannelType="voice";
 el("channelTitle").textContent=roomName;el("channelIcon").textContent="🔊";
-el("messageForm").classList.add("hidden");el("voiceStatus").textContent="متصل به ویس: "+roomName;
+el("messageForm").classList.add("hidden");
+el("voiceStatus").textContent="متصل به ویس: "+roomName;
 el("micButton").classList.remove("hidden");el("leaveButton").classList.remove("hidden");
 updateMicButton();updateVoiceMembers();
 }catch(error){
@@ -727,21 +876,33 @@ if(livekitRoom){try{await livekitRoom.disconnect()}catch(_){}livekitRoom=null}
 el("voiceStatus").textContent="خطا در اتصال";toast("خطای ویس: "+error.message);
 }
 }
+
 async function toggleMic(){
 if(!livekitRoom)return;
-try{microphoneEnabled=!microphoneEnabled;await livekitRoom.localParticipant.setMicrophoneEnabled(microphoneEnabled);updateMicButton()}
-catch(error){microphoneEnabled=!microphoneEnabled;toast("خطای میکروفون: "+error.message)}
+try{
+microphoneEnabled=!microphoneEnabled;
+await livekitRoom.localParticipant.setMicrophoneEnabled(microphoneEnabled);
+updateMicButton();
+}catch(error){
+microphoneEnabled=!microphoneEnabled;toast("خطای میکروفون: "+error.message);
 }
+}
+
 function updateMicButton(){el("micButton").textContent=microphoneEnabled?"🎙️ قطع میکروفون":"🔇 روشن کردن میکروفون"}
 
 /* VOICE MEMBERS */
 async function updateVoiceMembers(){
 const list=el("memberList"),voiceList=el("voiceMembers");
-if(!livekitRoom){list.innerHTML='<div style="color:#888;font-size:12px">هنوز کسی در ویس نیست</div>';voiceList.textContent="";return}
+if(!livekitRoom){
+list.innerHTML='<div style="color:#888;font-size:12px">هنوز کسی در ویس نیست</div>';
+voiceList.textContent="";
+return;
+}
 const participants=[livekitRoom.localParticipant,...Array.from(livekitRoom.remoteParticipants.values())];
 const ids=participants.map(p=>p.identity);
 await preloadProfiles(ids);
 list.innerHTML="";voiceList.innerHTML="";
+
 participants.forEach(p=>{
 const profile=memberRolesCache[p.identity]||{};
 const name=profile.username||(p.identity===currentUser.id?getUsername():p.identity);
@@ -749,25 +910,49 @@ const role=getMemberInfo(p.identity,name);
 const item=document.createElement("div");item.className="member profile-trigger";
 const avatar=document.createElement("div");avatar.className="avatar";
 const photo=profileCache[p.identity]?.avatar_url;
-if(photo){const img=document.createElement("img");img.src=photo;img.alt="";img.onerror=()=>{avatar.innerHTML="";avatar.textContent=name.charAt(0).toUpperCase()};avatar.append(img)}
-else avatar.textContent=name.charAt(0).toUpperCase();
+if(photo){
+const img=document.createElement("img");img.src=photo;img.alt="";
+img.onerror=()=>{avatar.innerHTML="";avatar.textContent=name.charAt(0).toUpperCase()};
+avatar.append(img);
+}else avatar.textContent=name.charAt(0).toUpperCase();
+
 const info=document.createElement("div");info.className="member-info";
-const n=document.createElement("strong");n.className="member-name";n.textContent=name+(p.identity===currentUser.id?" (تو)":"");
-const r=document.createElement("span");r.className="member-role";r.textContent=role.roleName;r.style.color=role.roleColor;
-info.append(n,r);item.append(avatar,info);item.onclick=()=>openProfile(p.identity,name);list.append(item);
-const line=document.createElement("div");line.textContent="● "+name+" — "+role.roleName;line.style.color=role.roleColor;voiceList.append(line);
+const n=document.createElement("strong");n.className="member-name";
+n.textContent=name+(p.identity===currentUser.id?" (تو)":"");
+
+const r=document.createElement("span");r.className="member-role";
+r.textContent=role.roleName;r.style.color=role.roleColor;
+info.append(n,r);
+
+/* آیکون پروفایل کنار نام عضو ویس */
+const profileButton=createProfileButton(p.identity,name,()=>openProfile(p.identity,name));
+n.insertAdjacentElement("afterend",profileButton);
+
+item.append(avatar,info);
+item.onclick=()=>openProfile(p.identity,name);
+list.append(item);
+
+const line=document.createElement("div");
+line.textContent="● "+name+" — "+role.roleName;
+line.style.color=role.roleColor;
+voiceList.append(line);
 });
 }
+
 async function leaveVoice(){
 if(livekitRoom){try{await livekitRoom.disconnect()}catch(e){console.error(e)}livekitRoom=null}
 document.querySelectorAll("[data-participant]").forEach(x=>x.remove());
-el("voiceStatus").textContent="متصل نیستی";el("micButton").classList.add("hidden");
-el("leaveButton").classList.add("hidden");el("messageForm").classList.remove("hidden");
-currentChannelType="text";updateVoiceMembers();
+el("voiceStatus").textContent="متصل نیستی";
+el("micButton").classList.add("hidden");
+el("leaveButton").classList.add("hidden");
+el("messageForm").classList.remove("hidden");
+currentChannelType="text";
+updateVoiceMembers();
 }
 
 /* START */
 checkSession();
+
 async function checkSession(){
 const {data}=await db.auth.getSession();
 if(data.session){currentUser=data.session.user;await openApp()}
