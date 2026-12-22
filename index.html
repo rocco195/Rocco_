@@ -8,108 +8,218 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-:root{--bg:#101016;--panel:#191923;--panel2:#222230;--purple:#8b5cf6;--text:#f4f1ff;--muted:#92909f;--border:#302d3c}
+
+:root{
+--bg:#101016;--panel:#191923;--panel2:#222230;
+--purple:#8b5cf6;--text:#f4f1ff;--muted:#92909f;
+--border:#302d3c
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif}
 button,input,select{font-family:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-#authPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 20%,#512b8b55,transparent 35%),#101016}
-.auth-box{width:100%;max-width:410px;background:#191923;border:1px solid #39304d;border-radius:20px;padding:32px}
+
+#authPage{
+min-height:100vh;display:flex;align-items:center;
+justify-content:center;padding:20px;
+background:radial-gradient(circle at 20% 20%,#512b8b55,transparent 35%),#101016
+}
+.auth-box{
+width:100%;max-width:410px;background:#191923;
+border:1px solid #39304d;border-radius:20px;padding:32px
+}
 .logo{text-align:center;font-size:35px;font-weight:800;color:#b99aff}
 .auth-subtitle{text-align:center;color:var(--muted);margin-bottom:25px;font-size:13px}
 .auth-box h2{text-align:center}
-.auth-box input,.field{width:100%;padding:12px;margin:6px 0;background:#111119;border:1px solid var(--border);border-radius:9px;color:white;outline:none}
-.main-btn,.primary{width:100%;padding:12px;border:0;border-radius:9px;background:linear-gradient(120deg,#9b6aff,#6935c7);color:white;font-weight:700}
+.auth-box input,.field{
+width:100%;padding:12px;margin:6px 0;background:#111119;
+border:1px solid var(--border);border-radius:9px;color:white;outline:none
+}
+.main-btn,.primary{
+width:100%;padding:12px;border:0;border-radius:9px;
+background:linear-gradient(120deg,#9b6aff,#6935c7);
+color:white;font-weight:700
+}
 .auth-switch{text-align:center;color:#b99aff;cursor:pointer;margin-top:18px;font-size:13px}
 #authMessage{color:#ff8585;font-size:13px;text-align:center;margin-top:12px}
+
 #app{height:100dvh;display:flex;overflow:hidden}
-.server-bar{width:65px;background:#111117;border-left:1px solid var(--border);display:flex;align-items:center;flex-direction:column;padding:14px 8px;gap:12px}
-.server-logo,.server-dot{width:43px;height:43px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+.server-bar{
+width:65px;background:#111117;border-left:1px solid var(--border);
+display:flex;align-items:center;flex-direction:column;padding:14px 8px;gap:12px
+}
+.server-logo,.server-dot{
+width:43px;height:43px;border-radius:15px;
+display:flex;align-items:center;justify-content:center
+}
 .server-logo{background:linear-gradient(135deg,#a16bff,#5522a8);font-weight:800}
 .server-dot{background:#252331;color:#c8b3ff}
-.sidebar{width:245px;background:var(--panel);display:flex;flex-direction:column;border-left:1px solid var(--border);flex-shrink:0}
+.sidebar{
+width:245px;background:var(--panel);display:flex;
+flex-direction:column;border-left:1px solid var(--border);flex-shrink:0
+}
 .server-title{padding:19px 14px;font-weight:800;border-bottom:1px solid var(--border)}
 .channel-list{padding:12px 9px;flex:1;overflow:auto}
 .category{color:var(--muted);font-size:12px;font-weight:700;padding:12px 8px 7px}
-.channel{padding:9px;border-radius:8px;color:#b6b2c4;cursor:pointer;margin:3px 0;font-size:13px;display:flex;justify-content:space-between}
+.channel{
+padding:9px;border-radius:8px;color:#b6b2c4;cursor:pointer;
+margin:3px 0;font-size:13px;display:flex;justify-content:space-between
+}
 .channel:hover{background:#292638}
 .channel.active{background:#39275b;color:white}
-.user-panel{padding:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+.user-panel{
+padding:12px;border-top:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;gap:6px
+}
 .user-info{min-width:0;font-size:12px;overflow:hidden}
 .user-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .user-info span{color:var(--muted)}
 .logout{border:0;background:#35212b;color:#ff9b9b;padding:8px;border-radius:8px}
+
 .chat-area{flex:1;min-width:0;display:flex;flex-direction:column;background:#15151d}
-.chat-header{min-height:65px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;font-weight:700;gap:10px}
+.chat-header{
+min-height:65px;border-bottom:1px solid var(--border);
+display:flex;align-items:center;padding:0 20px;font-weight:700;gap:10px
+}
 .chat-header small{color:var(--muted);font-weight:400;margin-right:auto}
-.messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:15px}
+.messages{
+flex:1;overflow-y:auto;padding:20px;
+display:flex;flex-direction:column;gap:15px
+}
 .message{display:flex;gap:12px;align-items:flex-start}
-.avatar{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#a16bff,#5023a5);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800}
+.avatar{
+width:38px;height:38px;border-radius:13px;
+background:linear-gradient(135deg,#a16bff,#5023a5);
+display:flex;align-items:center;justify-content:center;
+flex-shrink:0;font-weight:800
+}
 .message-content{min-width:0}
 .message-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .message-top strong{font-size:14px}
 .message-top time{color:var(--muted);font-size:10px}
 .message-text{color:#d5d1df;font-size:14px;overflow-wrap:anywhere;margin-top:4px}
 .role-tag{font-size:10px;padding:2px 7px;border-radius:5px;background:#302542}
-.message-form{padding:15px 18px;display:flex;gap:10px;border-top:1px solid var(--border)}
-.message-form input{flex:1;min-width:0;background:#22222e;color:white;border:1px solid #393546;border-radius:10px;padding:13px;outline:none}
-.message-form button{background:var(--purple);border:0;color:white;border-radius:10px;padding:0 20px}
-.members{width:190px;background:var(--panel);border-right:1px solid var(--border);padding:15px 12px;overflow-y:auto;flex-shrink:0}
+
+.message-form{
+padding:15px 18px;display:flex;gap:10px;border-top:1px solid var(--border)
+}
+.message-form input{
+flex:1;min-width:0;background:#22222e;color:white;
+border:1px solid #393546;border-radius:10px;padding:13px;outline:none
+}
+.message-form button{
+background:var(--purple);border:0;color:white;border-radius:10px;padding:0 20px
+}
+
+.members{
+width:190px;background:var(--panel);border-right:1px solid var(--border);
+padding:15px 12px;overflow-y:auto;flex-shrink:0
+}
 .members h4{color:var(--muted);font-size:12px}
 .member{display:flex;align-items:center;gap:9px;padding:8px 3px;font-size:12px;overflow-wrap:anywhere}
 .member .avatar{width:30px;height:30px;font-size:12px}
-
-/* نمایش رول زیر اسم اعضا */
-.member-info{
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  min-width:0;
-  flex:1;
-}
-.member-name{
-  font-size:12px;
-  color:#f4f1ff;
-  overflow-wrap:anywhere;
-}
-.member-role{
-  font-size:10px;
-  font-weight:700;
-  line-height:1.5;
-  overflow-wrap:anywhere;
-}
+.member-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.member-name{font-size:12px;color:#f4f1ff;overflow-wrap:anywhere}
+.member-role{font-size:10px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 
 .voice-panel{margin:10px 0;padding:12px;background:#242131;border-radius:12px;font-size:12px}
-.voice-panel button{width:100%;padding:9px;margin-top:7px;border:0;border-radius:8px;color:white;background:#7142c4}
+.voice-panel button{
+width:100%;padding:9px;margin-top:7px;border:0;
+border-radius:8px;color:white;background:#7142c4
+}
 .voice-panel button.danger{background:#a53c55}
 .voice-panel button.secondary{background:#444052}
 #voiceStatus{color:#c6a9ff;margin:5px 0;overflow-wrap:anywhere}
 #voiceMembers{color:#bdb5ce;font-size:11px;line-height:2}
-.admin-button{width:100%;padding:10px;background:#382454;border:1px solid #6945a0;color:#d9c5ff;border-radius:9px;margin-top:9px}
-.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
-.modal{width:100%;max-width:650px;max-height:90dvh;overflow:auto;background:#191923;border:1px solid #514064;border-radius:17px;padding:19px;box-shadow:0 15px 70px #0009}
+
+.admin-button{
+width:100%;padding:10px;background:#382454;border:1px solid #6945a0;
+color:#d9c5ff;border-radius:9px;margin-top:9px
+}
+.modal-backdrop{
+position:fixed;inset:0;background:#000b;z-index:20;
+display:flex;align-items:center;justify-content:center;padding:14px
+}
+.modal{
+width:100%;max-width:650px;max-height:90dvh;overflow:auto;
+background:#191923;border:1px solid #514064;border-radius:17px;
+padding:19px;box-shadow:0 15px 70px #0009
+}
 .modal h2{margin:0 0 15px;font-size:19px}
 .modal h3{font-size:14px;color:#c9b5ff;margin:20px 0 8px}
-.modal input,.modal select{width:100%;padding:11px;background:#111119;color:white;border:1px solid var(--border);border-radius:8px;margin:5px 0}
+.modal input,.modal select{
+width:100%;padding:11px;background:#111119;color:white;
+border:1px solid var(--border);border-radius:8px;margin:5px 0
+}
 .modal button{padding:9px 13px;border:0;border-radius:8px;background:#7142c4;color:white}
 .modal button.danger{background:#96394e}
 .modal button.secondary{background:#393747}
 .modal-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .modal-row>*{flex:1}
 .permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.permission{background:#242331;padding:9px;border-radius:8px;font-size:12px;display:flex;gap:7px;align-items:center}
+.permission{
+background:#242331;padding:9px;border-radius:8px;font-size:12px;
+display:flex;gap:7px;align-items:center
+}
 .permission input{width:auto;margin:0;accent-color:#8b5cf6}
-.role-item,.channel-item,.assigned-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#242331;border-radius:9px;margin:7px 0;font-size:12px}
+.role-item,.channel-item,.assigned-item{
+display:flex;align-items:center;justify-content:space-between;
+gap:8px;padding:10px;background:#242331;border-radius:9px;
+margin:7px 0;font-size:12px
+}
 .role-name{display:flex;align-items:center;gap:8px}
 .color-dot{width:12px;height:12px;border-radius:50%}
 .status-note{font-size:11px;color:var(--muted);margin-top:5px}
 .close-modal{float:left;background:#393747!important}
-#toast{position:fixed;bottom:20px;left:20px;background:#302344;color:white;padding:12px 18px;border-radius:9px;z-index:50;display:none;font-size:13px;max-width:90vw}
-.registered-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#242331;border:1px solid transparent;border-radius:9px;margin:7px 0;cursor:pointer}
+#toast{
+position:fixed;bottom:20px;left:20px;background:#302344;color:white;
+padding:12px 18px;border-radius:9px;z-index:10000;
+display:none;font-size:13px;max-width:90vw
+}
+.registered-user{
+display:flex;align-items:center;justify-content:space-between;gap:8px;
+padding:10px;background:#242331;border:1px solid transparent;
+border-radius:9px;margin:7px 0;cursor:pointer
+}
 .registered-user.selected{border-color:#a16bff}
 .registered-user-name{font-weight:700;font-size:13px}
 .registered-user-role{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* PROFILE */
+.profile-trigger{cursor:pointer!important}
+.profile-trigger:hover{filter:brightness(1.25)}
+.profile-backdrop{
+position:fixed;inset:0;z-index:9999;background:#000c;
+display:flex;align-items:center;justify-content:center;padding:20px
+}
+.profile-card{
+width:100%;max-width:350px;background:#191923;
+border:1px solid #493763;border-radius:20px;padding:28px 22px;
+text-align:center;position:relative;box-shadow:0 20px 80px #000b
+}
+.profile-close{
+position:absolute;left:13px;top:13px;background:#302b3b;
+color:white;border:0;border-radius:8px;padding:7px 11px
+}
+.profile-avatar{
+width:88px;height:88px;border-radius:26px;margin:18px auto 13px;
+background:linear-gradient(135deg,#a16bff,#5023a5);
+display:flex;align-items:center;justify-content:center;
+font-size:34px;font-weight:800;color:white
+}
+.profile-username{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.profile-role{
+display:inline-block;margin-top:10px;padding:5px 15px;
+border-radius:8px;background:#302542;font-size:12px;font-weight:800
+}
+.profile-label{color:#92909f;font-size:11px;margin-top:22px}
+.profile-id{
+margin-top:20px;color:#777386;font-size:10px;
+direction:ltr;overflow-wrap:anywhere
+}
+
 @media(max-width:850px){.members{display:none}}
 @media(max-width:600px){
 .server-bar{width:49px;padding:10px 5px}
@@ -136,6 +246,7 @@ button{cursor:pointer}
 <div class="auth-box">
 <div class="logo">✦ ROCCO</div>
 <div class="auth-subtitle">GANG COMMUNITY PLATFORM</div>
+
 <div id="loginForm">
 <h2>خوش برگشتی</h2>
 <input id="loginEmail" type="email" placeholder="ایمیل">
@@ -143,6 +254,7 @@ button{cursor:pointer}
 <button class="main-btn" onclick="login()">ورود به حساب</button>
 <div class="auth-switch" onclick="showRegister()">حساب نداری؟ ثبت‌نام کن</div>
 </div>
+
 <div id="registerForm" class="hidden">
 <h2>ساخت حساب ROCCO</h2>
 <input id="registerName" placeholder="نام کاربری">
@@ -160,6 +272,7 @@ button{cursor:pointer}
 <div class="server-logo">R</div>
 <div class="server-dot">✦</div>
 </div>
+
 <aside class="sidebar">
 <div class="server-title">✦ ROCCO SERVER</div>
 <div class="channel-list">
@@ -167,6 +280,7 @@ button{cursor:pointer}
 <div id="textChannels"></div>
 <div class="category">کانال‌های صوتی</div>
 <div id="voiceChannels"></div>
+
 <div class="voice-panel">
 <strong>وضعیت ویس</strong>
 <div id="voiceStatus">متصل نیستی</div>
@@ -175,6 +289,7 @@ button{cursor:pointer}
 <button id="leaveButton" class="danger hidden" onclick="leaveVoice()">خروج از ویس</button>
 </div>
 </div>
+
 <div class="user-panel">
 <div class="user-info">
 <strong id="myName">کاربر</strong>
@@ -183,6 +298,7 @@ button{cursor:pointer}
 <button class="logout" onclick="logout()">خروج</button>
 </div>
 </aside>
+
 <main class="chat-area">
 <div class="chat-header">
 <span id="channelIcon">#</span>
@@ -197,6 +313,7 @@ button{cursor:pointer}
 <button type="submit">ارسال</button>
 </form>
 </main>
+
 <aside class="members">
 <h4>اعضای حاضر در ویس</h4>
 <div id="memberList">
@@ -205,6 +322,7 @@ button{cursor:pointer}
 </aside>
 </div>
 
+<!-- ADMIN MODAL -->
 <div id="adminModal" class="modal-backdrop hidden">
 <div class="modal">
 <button class="close-modal" onclick="closeAdmin()">✕</button>
@@ -251,6 +369,19 @@ button{cursor:pointer}
 <div class="status-note">مدیریت این بخش فقط برای حساب‌های Owner فعال است.</div>
 </div>
 </div>
+
+<!-- PROFILE MODAL -->
+<div id="profileModal" class="profile-backdrop hidden" onclick="closeProfileOutside(event)">
+<div class="profile-card">
+<button class="profile-close" onclick="closeProfile()">✕</button>
+<div class="profile-avatar" id="profileAvatar">R</div>
+<div class="profile-username" id="profileUsername">کاربر</div>
+<div class="profile-role" id="profileRole">عضو</div>
+<div class="profile-label">ROCCO COMMUNITY MEMBER</div>
+<div class="profile-id" id="profileId"></div>
+</div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -297,12 +428,14 @@ const PERMISSIONS=[
 ];
 
 function el(id){return document.getElementById(id)}
+
 function toast(message){
 const t=el("toast");
 t.textContent=message;
 t.style.display="block";
 setTimeout(()=>t.style.display="none",4500);
 }
+
 function setAuthMessage(v){el("authMessage").textContent=v}
 
 function showRegister(){
@@ -310,6 +443,7 @@ el("loginForm").classList.add("hidden");
 el("registerForm").classList.remove("hidden");
 setAuthMessage("");
 }
+
 function showLogin(){
 el("registerForm").classList.add("hidden");
 el("loginForm").classList.remove("hidden");
@@ -320,13 +454,18 @@ async function register(){
 const name=el("registerName").value.trim();
 const email=el("registerEmail").value.trim();
 const password=el("registerPassword").value;
+
 if(!name||!email||!password)return setAuthMessage("همه فیلدها رو کامل کن.");
 if(password.length<6)return setAuthMessage("رمز عبور حداقل ۶ کاراکتر باشه.");
+
 setAuthMessage("در حال ساخت حساب...");
+
 const {data,error}=await db.auth.signUp({
 email,password,options:{data:{username:name}}
 });
+
 if(error)return setAuthMessage(error.message);
+
 if(data.session){
 currentUser=data.user;
 await openApp();
@@ -338,10 +477,14 @@ setAuthMessage("حساب ساخته شد. اگر تأیید ایمیل فعال�
 async function login(){
 const email=el("loginEmail").value.trim();
 const password=el("loginPassword").value;
+
 if(!email||!password)return setAuthMessage("ایمیل و رمز عبور رو وارد کن.");
+
 setAuthMessage("در حال ورود...");
+
 const {data,error}=await db.auth.signInWithPassword({email,password});
 if(error)return setAuthMessage(error.message);
+
 currentUser=data.user;
 await openApp();
 }
@@ -350,7 +493,9 @@ async function logout(){
 await leaveVoice();
 await db.auth.signOut();
 currentUser=null;
+
 if(chatTimer)clearInterval(chatTimer);
+
 el("app").classList.add("hidden");
 el("authPage").classList.remove("hidden");
 }
@@ -368,20 +513,76 @@ return currentUser?.user_metadata?.username||
 currentUser?.email?.split("@")[0]||"کاربر";
 }
 
+/* PROFILE SYSTEM */
+
+function openProfile(userId,fallbackName="کاربر"){
+if(!userId)return;
+
+const profile=memberRolesCache[userId]||{};
+
+const username=profile.username||
+(userId===currentUser?.id?getUsername():fallbackName);
+
+let roleName=profile.role_name||"عضو";
+let roleColor=profile.role_color||"#92909f";
+
+if(OWNER_IDS.includes(userId)){
+roleName="👑 Owner";
+roleColor="#f5c451";
+}else if(userId===currentUser?.id&&currentRole){
+roleName=currentRole.name;
+roleColor=currentRole.color||roleColor;
+}
+
+el("profileAvatar").textContent=(username||"U").charAt(0).toUpperCase();
+el("profileUsername").textContent=username;
+
+el("profileRole").textContent=roleName;
+el("profileRole").style.color=roleColor;
+el("profileRole").style.border="1px solid "+roleColor;
+
+el("profileId").textContent="USER ID: "+userId;
+el("profileModal").classList.remove("hidden");
+}
+
+function closeProfile(){
+el("profileModal").classList.add("hidden");
+}
+
+function closeProfileOutside(event){
+if(event.target===el("profileModal"))closeProfile();
+}
+
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape")closeProfile();
+});
+
+/* OWNER */
+
 async function checkOwner(){
 if(!currentUser)return false;
 if(OWNER_IDS.includes(currentUser.id))return true;
+
 const {data,error}=await db.rpc("is_rocco_owner");
-if(error){console.error("Owner check:",error);return false}
+if(error){
+console.error("Owner check:",error);
+return false;
+}
 return data===true;
 }
 
 async function loadMyRole(){
 currentRole=null;
+
 const {data,error}=await db.from("rocco_members")
 .select("role_id,rocco_roles(name,color,permissions)")
 .eq("user_id",currentUser.id).maybeSingle();
-if(error){console.error(error);return}
+
+if(error){
+console.error(error);
+return;
+}
+
 currentRole=data?.rocco_roles||null;
 }
 
@@ -406,16 +607,23 @@ role_color:member.role_color
 
 async function openApp(){
 if(!currentUser)return;
+
 el("authPage").classList.add("hidden");
 el("app").classList.remove("hidden");
+
 el("myName").textContent=getUsername();
+el("myName").classList.add("profile-trigger");
+el("myName").onclick=()=>openProfile(currentUser.id,getUsername());
+
 isOwner=await checkOwner();
 await loadMyRole();
 await loadMemberRoles();
+
 el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"Member");
 
 const oldButton=el("adminButton");
 if(oldButton)oldButton.remove();
+
 if(isOwner){
 const btn=document.createElement("button");
 btn.className="admin-button";
@@ -424,98 +632,166 @@ btn.onclick=openAdmin;
 btn.id="adminButton";
 document.querySelector(".channel-list").appendChild(btn);
 }
+
 await loadChannels();
 await loadMessages();
+
 if(chatTimer)clearInterval(chatTimer);
 chatTimer=setInterval(loadMessages,5000);
 }
 
+/* CHANNELS */
+
 async function loadChannels(){
 const {data,error}=await db.from("rocco_channels")
 .select("*").order("created_at",{ascending:true});
-if(error){toast("خطای دریافت کانال‌ها: "+error.message);return}
+
+if(error){
+toast("خطای دریافت کانال‌ها: "+error.message);
+return;
+}
+
 channelsCache=data||[];
 renderChannels();
 }
 
 function renderChannels(){
-const texts=el("textChannels"),voices=el("voiceChannels");
+const texts=el("textChannels");
+const voices=el("voiceChannels");
+
 texts.innerHTML="";
 voices.innerHTML="";
+
 channelsCache.forEach(ch=>{
 const item=document.createElement("div");
-item.className="channel"+(ch.name===currentChannel&&ch.type==="text"?" active":"");
+
+item.className="channel"+(
+ch.name===currentChannel&&ch.type==="text"?" active":""
+);
+
 item.textContent=(ch.type==="voice"?"🔊 ":"# ")+ch.title;
+
 item.onclick=()=>{
 if(ch.type==="voice")joinVoice(ch.name);
 else selectChannel(ch.name,ch.title,item);
 };
+
 (ch.type==="voice"?voices:texts).appendChild(item);
 });
 }
 
 async function selectChannel(channel,title,element){
 if(currentChannelType!=="text"&&livekitRoom)await leaveVoice();
+
 currentChannel=channel;
 currentChannelTitle=title;
 currentChannelType="text";
+
 document.querySelectorAll(".channel").forEach(x=>x.classList.remove("active"));
+
 if(element)element.classList.add("active");
+
 el("channelTitle").textContent=title;
 el("channelIcon").textContent="#";
 el("messageInput").placeholder="پیامت رو در "+title+" بنویس...";
 el("messageForm").classList.remove("hidden");
+
 await loadMessages();
 }
 
+/* MESSAGES */
+
 async function loadMessages(){
 if(!currentUser||currentChannelType!=="text")return;
+
 const box=el("messages");
+
 const {data,error}=await db.from("rocco_messages")
 .select("*").eq("channel",currentChannel)
 .order("created_at",{ascending:true}).limit(100);
-if(error){box.textContent="خطای دریافت پیام‌ها: "+error.message;return}
+
+if(error){
+box.textContent="خطای دریافت پیام‌ها: "+error.message;
+return;
+}
+
 box.innerHTML="";
+
 if(!data?.length){
 box.innerHTML='<div style="text-align:center;color:#888;margin-top:50px">هنوز پیامی وجود نداره. اولین پیام رو بفرست!</div>';
 return;
 }
+
 data.forEach(m=>{
 const item=document.createElement("div");
 item.className="message";
+
 const avatar=document.createElement("div");
-avatar.className="avatar";
+avatar.className="avatar profile-trigger";
 avatar.textContent=(m.username||"U").charAt(0).toUpperCase();
+
 const content=document.createElement("div");
 content.className="message-content";
+
 const top=document.createElement("div");
 top.className="message-top";
+
 const name=document.createElement("strong");
+name.className="profile-trigger";
 name.textContent=m.username||"کاربر";
+
 const time=document.createElement("time");
 time.textContent=new Date(m.created_at).toLocaleString("fa-IR");
+
+const openThisProfile=()=>{
+if(m.user_id){
+openProfile(m.user_id,m.username||"کاربر");
+}else{
+toast("شناسه این پیام موجود نیست.");
+}
+};
+
+name.onclick=openThisProfile;
+avatar.onclick=openThisProfile;
+
 top.append(name,time);
+
 const text=document.createElement("div");
 text.className="message-text";
 text.textContent=m.content;
+
 content.append(top,text);
 item.append(avatar,content);
 box.append(item);
 });
+
 box.scrollTop=box.scrollHeight;
 }
 
 el("messageForm").addEventListener("submit",async e=>{
 e.preventDefault();
+
 const input=el("messageInput");
 const content=input.value.trim();
+
 if(!content||!currentUser||currentChannelType!=="text")return;
+
 input.disabled=true;
+
 const {error}=await db.from("rocco_messages").insert({
-channel:currentChannel,user_id:currentUser.id,username:getUsername(),content
+channel:currentChannel,
+user_id:currentUser.id,
+username:getUsername(),
+content
 });
+
 input.disabled=false;
-if(error){toast("خطا در ارسال: "+error.message);return}
+
+if(error){
+toast("خطا در ارسال: "+error.message);
+return;
+}
+
 input.value="";
 await loadMessages();
 });
@@ -524,15 +800,19 @@ await loadMessages();
 
 function renderPermissionGrid(selected={}){
 el("permissionGrid").innerHTML="";
+
 PERMISSIONS.forEach(([key,label])=>{
 const wrap=document.createElement("label");
 wrap.className="permission";
+
 const input=document.createElement("input");
 input.type="checkbox";
 input.dataset.permission=key;
 input.checked=selected[key]===true;
+
 const span=document.createElement("span");
 span.textContent=label;
+
 wrap.append(input,span);
 el("permissionGrid").append(wrap);
 });
@@ -540,24 +820,31 @@ el("permissionGrid").append(wrap);
 
 function getPermissions(){
 const result={};
+
 document.querySelectorAll("[data-permission]").forEach(input=>{
 result[input.dataset.permission]=input.checked;
 });
+
 return result;
 }
 
 async function openAdmin(){
 if(!isOwner)return toast("دسترسی غیرمجاز");
+
 el("adminModal").classList.remove("hidden");
 el("adminIdentity").textContent="وارد شده به‌عنوان: "+getUsername()+" | Owner";
+
 renderPermissionGrid();
+
 await loadRoles();
 await loadAssignments();
 await loadRegisteredUsers();
 await loadChannelsAdmin();
 }
 
-function closeAdmin(){el("adminModal").classList.add("hidden")}
+function closeAdmin(){
+el("adminModal").classList.add("hidden");
+}
 
 function cancelRoleEdit(){
 editingRole=null;
@@ -569,18 +856,27 @@ renderPermissionGrid();
 
 async function saveRole(){
 if(!isOwner)return;
+
 const name=el("roleName").value.trim();
 const color=el("roleColor").value;
 const permissions=getPermissions();
 const id=el("editingRoleId").value;
+
 if(!name)return toast("نام رول رو وارد کن.");
+
 const payload={name,color,permissions};
+
 let result;
+
 if(id)result=await db.from("rocco_roles").update(payload).eq("id",id);
 else result=await db.from("rocco_roles").insert(payload);
+
 if(result.error)return toast("خطای ذخیره رول: "+result.error.message);
+
 toast(id?"رول ویرایش شد":"رول ساخته شد");
+
 cancelRoleEdit();
+
 await loadRoles();
 await loadAssignments();
 await loadMemberRoles();
@@ -590,48 +886,66 @@ updateVoiceMembers();
 async function loadRoles(){
 const {data,error}=await db.from("rocco_roles")
 .select("*").order("created_at");
-if(error){el("rolesList").textContent="خطا: "+error.message;return}
+
+if(error){
+el("rolesList").textContent="خطا: "+error.message;
+return;
+}
+
 rolesCache=data||[];
 el("rolesList").innerHTML="";
 el("assignRole").innerHTML='<option value="">انتخاب رول</option>';
+
 rolesCache.forEach(role=>{
 const option=document.createElement("option");
 option.value=role.id;
 option.textContent=role.name;
 el("assignRole").append(option);
+
 const row=document.createElement("div");
 row.className="role-item";
+
 const label=document.createElement("div");
 label.className="role-name";
+
 const dot=document.createElement("span");
 dot.className="color-dot";
 dot.style.background=role.color;
+
 const title=document.createElement("span");
 title.textContent=role.name;
+
 label.append(dot,title);
+
 const actions=document.createElement("div");
 actions.className="modal-row";
+
 const edit=document.createElement("button");
 edit.textContent="ویرایش";
 edit.onclick=()=>editRole(role.id);
+
 const del=document.createElement("button");
 del.textContent="حذف";
 del.className="danger";
 del.onclick=()=>deleteRole(role.id);
+
 actions.append(edit,del);
 row.append(label,actions);
 el("rolesList").append(row);
 });
+
 if(!rolesCache.length)el("rolesList").textContent="هنوز رولی ساخته نشده.";
 }
 
 function editRole(id){
 const role=rolesCache.find(r=>r.id===id);
 if(!role)return;
+
 editingRole=role;
 el("editingRoleId").value=role.id;
 el("roleName").value=role.name;
 el("roleColor").value=role.color||"#8b5cf6";
+
 renderPermissionGrid(role.permissions||{});
 el("roleName").scrollIntoView({behavior:"smooth"});
 }
@@ -639,76 +953,100 @@ el("roleName").scrollIntoView({behavior:"smooth"});
 async function deleteRole(id){
 if(!isOwner)return;
 if(!confirm("این رول حذف شود؟"))return;
+
 const {error}=await db.from("rocco_roles").delete().eq("id",id);
+
 if(error)return toast("خطا در حذف: "+error.message);
+
 toast("رول حذف شد");
+
 await loadRoles();
 await loadAssignments();
 await loadMemberRoles();
 updateVoiceMembers();
 }
 
-/* REGISTERED USERS ROLE ASSIGNMENT */
+/* REGISTERED USERS */
 
 async function loadRegisteredUsers(){
 const box=el("registeredUsers");
 box.textContent="در حال دریافت کاربران...";
+
 const {data,error}=await db.rpc("get_rocco_registered_users");
+
 if(error){
 box.textContent="خطای دریافت کاربران: "+error.message;
 console.error(error);
 return;
 }
+
 const {data:assignments,error:assignmentError}=await db.rpc("get_rocco_role_assignments");
+
 if(assignmentError){
 box.textContent="خطای دریافت رول‌ها: "+assignmentError.message;
 console.error(assignmentError);
 return;
 }
+
 registeredUsersCache=(data||[]).map(user=>{
 const assigned=(assignments||[]).find(member=>
 (member.username||"").toLowerCase()===(user.username||"").toLowerCase()
 );
+
 return {
 ...user,
 role:assigned?{name:assigned.role_name,color:assigned.role_color}:null
 };
 });
+
 renderRegisteredUsers();
 }
 
 function renderRegisteredUsers(search=""){
 const box=el("registeredUsers");
 box.innerHTML="";
+
 const filtered=registeredUsersCache.filter(user=>
 (user.username||"").toLowerCase().includes(search.toLowerCase())
 );
+
 if(!filtered.length){
 box.textContent="کاربری پیدا نشد.";
 return;
 }
+
 filtered.forEach(user=>{
 const row=document.createElement("div");
 row.className="registered-user";
+
 const selected=selectedRegisteredUser?.user_id===user.user_id;
 if(selected)row.classList.add("selected");
+
 const info=document.createElement("div");
+
 const name=document.createElement("div");
 name.className="registered-user-name";
 name.textContent=user.username||"کاربر";
+
 const role=document.createElement("div");
 role.className="registered-user-role";
 role.textContent=user.role?.name||"بدون رول";
+
 if(user.role?.color)role.style.color=user.role.color;
+
 info.append(name,role);
+
 const button=document.createElement("button");
 button.textContent=selected?"انتخاب شده":"انتخاب";
+
 button.onclick=(event)=>{
 event.stopPropagation();
 selectRegisteredUser(user);
 };
+
 row.append(info,button);
 row.onclick=()=>selectRegisteredUser(user);
+
 box.append(row);
 });
 }
@@ -721,39 +1059,53 @@ function selectRegisteredUser(user){
 selectedRegisteredUser=user;
 el("selectedUserId").value=user.user_id;
 el("selectedUserInfo").textContent="کاربر انتخاب‌شده: "+user.username;
+
 renderRegisteredUsers(el("userSearch").value.trim());
 }
 
 async function assignRole(){
 if(!isOwner)return toast("دسترسی غیرمجاز");
+
 const userId=el("selectedUserId").value;
 const roleId=el("assignRole").value;
 const button=el("assignRoleButton");
+
 if(!userId)return toast("ابتدا یک کاربر انتخاب کن.");
 if(!roleId)return toast("ابتدا یک رول انتخاب کن.");
+
 button.disabled=true;
 button.textContent="در حال ثبت رول...";
+
 try{
 const {data,error}=await db.rpc("assign_rocco_role_by_user_id",{
 p_user_id:userId,
 p_role_id:roleId
 });
+
 if(error)throw error;
+
 let result=data;
+
 if(typeof result==="string"){
 try{result=JSON.parse(result)}catch(_){}
 }
+
 if(!result?.success)throw new Error(result?.message||"ثبت رول ناموفق بود.");
+
 toast(result.message||"رول با موفقیت ثبت شد.");
+
 selectedRegisteredUser=null;
 el("selectedUserId").value="";
 el("selectedUserInfo").textContent="هنوز کاربری انتخاب نشده.";
+
 await loadRegisteredUsers();
 await loadAssignments();
 await loadMemberRoles();
 updateVoiceMembers();
 await loadMyRole();
+
 el("myRole").textContent=isOwner?"👑 Owner":(currentRole?.name||"Member");
+
 }catch(error){
 console.error("Assign role error:",error);
 toast("خطای رول‌دهی: "+(error.message||String(error)));
@@ -767,23 +1119,30 @@ button.textContent="ثبت رول برای کاربر انتخاب‌شده";
 
 async function loadAssignments(){
 const {data,error}=await db.rpc("get_rocco_role_assignments");
+
 if(error){
 el("assignmentsList").textContent="خطای دریافت اعضا: "+error.message;
 console.error(error);
 return;
 }
+
 el("assignmentsList").innerHTML="";
+
 (data||[]).forEach(member=>{
 const row=document.createElement("div");
 row.className="assigned-item";
+
 const name=document.createElement("span");
 name.textContent=member.username||"کاربر";
+
 const role=document.createElement("span");
 role.textContent=member.role_name||"بدون رول";
 role.style.color=member.role_color||"#aaa";
+
 row.append(name,role);
 el("assignmentsList").append(row);
 });
+
 if(!data?.length)el("assignmentsList").textContent="هنوز عضوی رولی دریافت نکرده.";
 }
 
@@ -791,30 +1150,41 @@ if(!data?.length)el("assignmentsList").textContent="هنوز عضوی رولی �
 
 async function createChannel(){
 if(!isOwner)return;
+
 const name=el("channelName").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
 const title=el("channelTitleInput").value.trim();
 const type=el("channelType").value;
+
 if(!name||!title)return toast("نام و عنوان کانال رو وارد کن.");
+
 const {error}=await db.from("rocco_channels").insert({name,title,type});
+
 if(error)return toast("خطای ساخت کانال: "+error.message);
+
 toast("کانال ساخته شد");
+
 el("channelName").value="";
 el("channelTitleInput").value="";
+
 await loadChannels();
 await loadChannelsAdmin();
 }
 
 async function loadChannelsAdmin(){
 el("channelsList").innerHTML="";
+
 channelsCache.forEach(ch=>{
 const row=document.createElement("div");
 row.className="channel-item";
+
 const label=document.createElement("span");
 label.textContent=(ch.type==="voice"?"🔊 ":"# ")+ch.title;
+
 const del=document.createElement("button");
 del.className="danger";
 del.textContent="حذف";
 del.onclick=()=>deleteChannel(ch.id);
+
 row.append(label,del);
 el("channelsList").append(row);
 });
@@ -823,17 +1193,23 @@ el("channelsList").append(row);
 async function deleteChannel(id){
 if(!isOwner)return;
 if(!confirm("این کانال حذف شود؟"))return;
+
 const channel=channelsCache.find(c=>c.id===id);
+
 const {error}=await db.from("rocco_channels").delete().eq("id",id);
+
 if(error)return toast("خطا در حذف کانال: "+error.message);
+
 if(channel?.name===currentChannel){
 currentChannelType="text";
 currentChannel="general";
 currentChannelTitle="عمومی";
 }
+
 await loadChannels();
 await loadChannelsAdmin();
 await loadMessages();
+
 toast("کانال حذف شد");
 }
 
@@ -846,15 +1222,22 @@ return livekitModule;
 
 async function joinVoice(roomName){
 if(!currentUser)return toast("ابتدا وارد حساب شو.");
+
 if(livekitRoom){
 if(livekitRoom.name===roomName)return;
 await leaveVoice();
 }
+
 el("voiceStatus").textContent="در حال اتصال...";
+
 try{
-const {data,error}=await db.functions.invoke("Create-token",{body:{room:roomName}});
+const {data,error}=await db.functions.invoke("Create-token",{
+body:{room:roomName}
+});
+
 if(error){
 let details=error.message;
+
 try{
 const response=error.context;
 if(response){
@@ -862,43 +1245,57 @@ const body=await response.json();
 details=body.error||body.message||details;
 }
 }catch(_){}
+
 throw new Error(details);
 }
+
 if(!data?.token)throw new Error(data?.error||"توکن دریافت نشد.");
+
 const LK=await getLiveKit();
 const room=new LK.Room({adaptiveStream:true,dynacast:true});
+
 livekitRoom=room;
+
 room.on(LK.RoomEvent.TrackSubscribed,(track,publication,participant)=>{
 const element=track.attach();
 element.dataset.participant=participant.identity;
 document.body.appendChild(element);
 updateVoiceMembers();
 });
+
 room.on(LK.RoomEvent.TrackUnsubscribed,track=>{
 track.detach().forEach(element=>element.remove());
 updateVoiceMembers();
 });
+
 room.on(LK.RoomEvent.ParticipantConnected,updateVoiceMembers);
 room.on(LK.RoomEvent.ParticipantDisconnected,updateVoiceMembers);
+
 await room.connect(LIVEKIT_URL,data.token);
 await room.localParticipant.setMicrophoneEnabled(true);
+
 microphoneEnabled=true;
 currentChannel=roomName;
 currentChannelType="voice";
+
 el("channelTitle").textContent=roomName;
 el("channelIcon").textContent="🔊";
 el("messageForm").classList.add("hidden");
 el("voiceStatus").textContent="متصل به ویس: "+roomName;
 el("micButton").classList.remove("hidden");
 el("leaveButton").classList.remove("hidden");
+
 updateMicButton();
 updateVoiceMembers();
+
 }catch(error){
 console.error(error);
+
 if(livekitRoom){
 try{await livekitRoom.disconnect()}catch(_){}
 livekitRoom=null;
 }
+
 el("voiceStatus").textContent="خطا در اتصال";
 toast("خطای ویس: "+error.message);
 }
@@ -906,6 +1303,7 @@ toast("خطای ویس: "+error.message);
 
 async function toggleMic(){
 if(!livekitRoom)return;
+
 try{
 microphoneEnabled=!microphoneEnabled;
 await livekitRoom.localParticipant.setMicrophoneEnabled(microphoneEnabled);
@@ -920,8 +1318,12 @@ function updateMicButton(){
 el("micButton").textContent=microphoneEnabled?"🎙️ قطع میکروفون":"🔇 روشن کردن میکروفون";
 }
 
+/* VOICE MEMBERS */
+
 function updateVoiceMembers(){
-const list=el("memberList"),voiceList=el("voiceMembers");
+const list=el("memberList");
+const voiceList=el("voiceMembers");
+
 if(!livekitRoom){
 list.innerHTML='<div style="color:#888;font-size:12px">هنوز کسی در ویس نیست</div>';
 voiceList.textContent="";
@@ -938,13 +1340,20 @@ voiceList.innerHTML="";
 
 participants.forEach(p=>{
 const profile=memberRolesCache[p.identity]||{};
+
 const name=profile.username||
 (p.identity===currentUser.id?getUsername():p.identity);
-const roleName=profile.role_name||"عضو";
-const roleColor=profile.role_color||"#92909f";
+
+let roleName=profile.role_name||"عضو";
+let roleColor=profile.role_color||"#92909f";
+
+if(OWNER_IDS.includes(p.identity)){
+roleName="👑 Owner";
+roleColor="#f5c451";
+}
 
 const item=document.createElement("div");
-item.className="member";
+item.className="member profile-trigger";
 
 const avatar=document.createElement("div");
 avatar.className="avatar";
@@ -964,11 +1373,15 @@ roleElement.style.color=roleColor;
 
 info.append(nameElement,roleElement);
 item.append(avatar,info);
+
+item.onclick=()=>openProfile(p.identity,name);
+
 list.append(item);
 
 const line=document.createElement("div");
 line.textContent="● "+name+" — "+roleName;
 line.style.color=roleColor;
+
 voiceList.append(line);
 });
 }
@@ -978,11 +1391,14 @@ if(livekitRoom){
 try{await livekitRoom.disconnect()}catch(e){console.error(e)}
 livekitRoom=null;
 }
+
 document.querySelectorAll("[data-participant]").forEach(x=>x.remove());
+
 el("voiceStatus").textContent="متصل نیستی";
 el("micButton").classList.add("hidden");
 el("leaveButton").classList.add("hidden");
 el("messageForm").classList.remove("hidden");
+
 currentChannelType="text";
 updateVoiceMembers();
 }
