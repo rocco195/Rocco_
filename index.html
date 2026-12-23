@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -5,225 +6,239 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ROCCO | Gang Community</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
- --bg:#070707;--panel:#111;--panel2:#191919;--line:#292929;
- --text:#f4f4f4;--muted:#999;--purple:#985cff;
- --purple2:#642bd0;--red:#e84c65;--green:#32c98b;
+ --bg:#090909;--side:#101010;--panel:#151515;--panel2:#1c1c1c;
+ --line:#292929;--text:#f4f4f4;--muted:#999;
+ --purple:#a855f7;--purple2:#7028c8;--red:#b52242;
+ --green:#27c987;
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:radial-gradient(circle at 15% 0%,#21132c 0,transparent 35%),#070707;
- color:var(--text);font-family:Vazirmatn,sans-serif;min-height:100vh
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif;height:100vh;overflow:hidden}
 button,input,textarea,select{font:inherit}
-button{
- cursor:pointer;border:0;border-radius:10px;padding:10px 15px;
- background:linear-gradient(135deg,var(--purple),var(--purple2));
- color:white;font-weight:700
-}
-button.secondary{background:#242424;border:1px solid #393939}
-button.danger{background:#652333}
-button.success{background:#176c4b}
+button{cursor:pointer;border:1px solid #81243d;border-radius:8px;padding:9px 13px;background:linear-gradient(135deg,#a51d39,#55101f);color:#fff;font-weight:700}
+button:hover{filter:brightness(1.2)}
+button.secondary{background:#222;border:1px solid #393939;color:#ddd}
+button.danger{background:#75172e}
 button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea,select{
- width:100%;background:#0b0b0b;color:white;border:1px solid #333;
- border-radius:10px;padding:11px;outline:none
-}
+input,textarea,select{width:100%;background:#090909;color:white;border:1px solid #333;border-radius:8px;padding:10px;outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--purple)}
-textarea{resize:vertical;min-height:90px}
+textarea{resize:vertical;min-height:85px}
 .hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px}
+.muted{color:var(--muted);font-size:12px}
 .small{font-size:11px}
-.app{max-width:1500px;margin:auto;padding:17px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
-.brand{font-size:27px;font-weight:900;letter-spacing:1px}
-.brand span{color:#b58aff}
-.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:15px}
-.sidebar,.main,.card{
- background:rgba(17,17,17,.95);border:1px solid var(--line);border-radius:17px
-}
-.sidebar{padding:14px}
-.main{min-height:75vh;display:flex;flex-direction:column;overflow:hidden}
-.side-title{font-weight:800;margin:8px 5px 12px}
-.channel{
- width:100%;text-align:right;background:transparent;color:#aaa;
- margin:3px 0;border:1px solid transparent
-}
-.channel.active,.channel:hover{background:#241a34;color:white;border-color:#503477}
-.chat-head{padding:15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
-.messages{padding:17px;flex:1;overflow:auto;min-height:300px;max-height:55vh}
-.msg{padding:11px 13px;background:#1a1a1a;border:1px solid #303030;border-radius:12px;margin:9px 0;max-width:850px;overflow-wrap:anywhere}
-.msg .meta{font-size:12px;color:#b9a2dd;margin-bottom:5px}
-.composer{padding:13px;border-top:1px solid var(--line);display:flex;gap:9px}
-.composer input{flex:1}
-.auth-wrap{max-width:440px;margin:8vh auto;padding:25px;background:#111;border:1px solid #333;border-radius:20px}
-.auth-wrap h1{text-align:center}
-.field{margin:12px 0}
-.field label{display:block;font-size:13px;margin-bottom:6px;color:#c9bde2}
-.auth-switch{text-align:center;margin-top:14px;color:var(--muted);cursor:pointer}
-.modal-back{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px;z-index:20}
-.modal{width:min(900px,100%);max-height:92vh;overflow:auto;background:#111;border:1px solid #49346a;border-radius:18px;padding:19px}
-.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.card{padding:15px}
-.card h3{margin:0 0 12px;font-size:16px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11px;border:1px solid #66334e;padding:3px 8px;border-radius:20px;color:#d8b4fe;display:inline-block}
+#authView{max-width:420px;margin:9vh auto;padding:25px;background:#121212;border:1px solid #633047;border-radius:16px}
+.brand{font-size:26px;font-weight:900;letter-spacing:2px}
+.brand span{color:#c084fc}
+.field{margin:13px 0}
+.field label{display:block;margin-bottom:6px;font-size:13px;color:#d8b4fe}
+.auth-switch{text-align:center;margin-top:14px;color:#aaa;cursor:pointer}
+#appView{height:100vh;display:flex;flex-direction:column}
+.topbar{height:55px;flex-shrink:0;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 15px;gap:10px}
+.topbar-left,.topbar-right{display:flex;align-items:center;gap:9px}
+.workspace{display:flex;flex:1;min-height:0;direction:rtl}
+.serverbar{width:68px;background:#080808;border-left:1px solid #242424;display:flex;flex-direction:column;align-items:center;padding:12px 7px;gap:10px;flex-shrink:0}
+.server-icon{width:47px;height:47px;border-radius:17px;background:#1d1d1d;border:1px solid #333;display:grid;place-items:center;font-size:21px;font-weight:900;cursor:pointer;transition:.2s;color:#ddd}
+.server-icon:hover,.server-icon.active{border-radius:13px;background:#351326;border-color:#a52a51;color:white}
+.server-icon.active:before{content:"";position:absolute;right:0;width:4px;height:28px;background:#c0264b;border-radius:5px}
+.server-divider{width:30px;height:1px;background:#333}
+.channelbar{width:245px;background:#101010;border-left:1px solid #292929;display:flex;flex-direction:column;flex-shrink:0;min-height:0}
+.channelbar-head{height:55px;padding:15px;border-bottom:1px solid #292929;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+.channel-scroll{overflow:auto;flex:1;padding:12px 9px}
+.category{font-size:11px;color:#888;font-weight:900;padding:12px 7px 6px;display:flex;justify-content:space-between;align-items:center}
+.channel{width:100%;background:transparent;border:0;color:#999;text-align:right;padding:8px 10px;margin:2px 0;display:flex;align-items:center;gap:8px;box-shadow:none}
+.channel:hover,.channel.active{background:#29202d;color:#fff;border-radius:7px}
+.channel.active{color:#e4c5ff}
+.channel-symbol{font-size:17px;color:#888}
+.userbar{padding:10px;background:#090909;border-top:1px solid #292929;display:flex;align-items:center;gap:8px}
+.userbar-info{flex:1;min-width:0}
+.userbar-info strong{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-actions{display:flex;gap:4px}
+.icon-btn{background:transparent;border:0;padding:7px;color:#aaa;font-size:17px;box-shadow:none}
+.icon-btn:hover{background:#252525;color:white}
+.chatarea{flex:1;min-width:0;display:flex;flex-direction:column;background:#151515}
+.chatheader{height:55px;flex-shrink:0;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 17px;gap:10px}
+.chatheader-title{font-weight:800}
+.chatheader-title span{color:#aaa;margin-left:7px}
+.chatheader-tools{display:flex;align-items:center;gap:8px}
+.messages{flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:12px;padding:7px 4px;border-radius:8px}
+.msg:hover{background:#1b1b1b}
+.msg-avatar{width:38px;height:38px;flex-shrink:0;border-radius:50%;background:#3b1c4b;display:grid;place-items:center;font-weight:900;overflow:hidden}
+.msg-avatar img{width:100%;height:100%;object-fit:cover}
+.msg-content{min-width:0;flex:1}
+.msg-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+.msg-name{font-size:13px;font-weight:800;color:#d8b4fe;cursor:pointer}
+.msg-time{font-size:10px;color:#777}
+.msg-text{font-size:14px;line-height:1.9;overflow-wrap:anywhere;white-space:pre-wrap}
+.composer-wrap{padding:10px 18px 18px;flex-shrink:0}
+.composer{display:flex;align-items:center;gap:8px;background:#222;border:1px solid #383838;border-radius:10px;padding:6px}
+.composer input{background:transparent;border:0;box-shadow:none;flex:1}
+.composer button{flex-shrink:0}
+.memberbar{width:215px;background:#101010;border-right:1px solid #292929;padding:13px 10px;overflow:auto;flex-shrink:0}
+.member-title{font-size:11px;color:#888;font-weight:900;padding:10px 6px}
+.member-row{display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:7px;cursor:pointer}
+.member-row:hover{background:#202020}
+.member-avatar{width:30px;height:30px;border-radius:50%;background:#32203f;display:grid;place-items:center;font-size:12px;overflow:hidden;flex-shrink:0}
+.member-avatar img{width:100%;height:100%;object-fit:cover}
+.online-dot,.offline-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.online-dot{background:#35ce89}
+.offline-dot{background:#666}
+.member-name{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-back{position:fixed;inset:0;background:#000d;backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:12px;z-index:30}
+.modal{width:min(900px,100%);max-height:92vh;overflow:auto;background:#121212;border:1px solid #66334e;border-radius:15px;padding:18px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#181818;border:1px solid #303030;border-radius:11px;padding:14px}
+.card h3{font-size:15px;margin:0 0 12px;color:#e4c5ff}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .row>*{flex:1}
-.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #292929}
-.tag{font-size:11px;border:1px solid #444;padding:3px 8px;border-radius:20px;color:#cbbaff;display:inline-block}
-.permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.perm{display:flex;align-items:center;gap:8px;background:#171717;border:1px solid #303030;border-radius:10px;padding:9px;font-size:13px}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #292929}
+.permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.perm{display:flex;align-items:center;gap:8px;padding:8px;background:#202020;border:1px solid #333;border-radius:8px;font-size:12px}
 .perm input{width:auto;accent-color:var(--purple)}
-.notice{padding:10px 12px;background:#211b2c;border:1px solid #493568;border-radius:11px;color:#d4c2ff;font-size:12px;margin:10px 0}
-.toast{position:fixed;bottom:20px;left:20px;z-index:50;background:#211b35;border:1px solid #514078;padding:12px 16px;border-radius:12px;max-width:90vw}
-.empty{color:var(--muted);text-align:center;padding:25px}
-.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#3a2456;display:grid;place-items:center;font-weight:800;flex-shrink:0}
-.member-line{display:flex;align-items:center;gap:9px}
-.online-dot{width:9px;height:9px;border-radius:50%;background:#35d68c;display:inline-block}
-.offline-dot{width:9px;height:9px;border-radius:50%;background:#666;display:inline-block}
-.profile-banner{height:150px;border-radius:13px;background:linear-gradient(120deg,#241333,#111);background-size:cover;background-position:center}
-.profile-avatar{width:90px;height:90px;border-radius:50%;border:4px solid #111;object-fit:cover;background:#333}
-.stat{background:#1b1b1b;border:1px solid #333;border-radius:12px;padding:13px;text-align:center}
-.stat strong{font-size:24px;color:#c4a0ff;display:block}
-.notification{padding:12px;background:#1a1a1a;border:1px solid #333;border-radius:10px;margin:8px 0}
-.announcement{padding:14px;background:#1c1724;border:1px solid #483365;border-radius:12px;margin:10px 0}
-@media(max-width:850px){
- .layout{grid-template-columns:1fr}
- .sidebar{order:0}
- .main{order:1;min-height:55vh}
+.notice{background:#27141d;border:1px solid #663047;color:#e8b8c7;padding:10px;border-radius:8px;font-size:12px;margin:10px 0}
+.toast{position:fixed;bottom:20px;left:20px;z-index:60;background:#251629;border:1px solid #71428a;padding:12px 16px;border-radius:10px;max-width:90vw}
+.empty{text-align:center;color:#888;padding:25px}
+.profile-banner{height:140px;border-radius:10px;background:linear-gradient(120deg,#351326,#151515);background-size:cover;background-position:center}
+.profile-avatar{width:85px;height:85px;border-radius:50%;border:4px solid #121212;object-fit:cover;background:#333}
+.stat{background:#202020;border:1px solid #333;border-radius:9px;padding:12px;text-align:center}
+.stat strong{font-size:22px;color:#c084fc;display:block}
+.notification,.announcement{padding:12px;background:#1c1c1c;border:1px solid #333;border-radius:9px;margin:8px 0}
+.mobile-menu{display:none}
+@media(max-width:950px){
+ .memberbar{display:none}
+ .channelbar{width:220px}
+}
+@media(max-width:650px){
+ body{overflow:hidden}
+ .topbar{height:50px;padding:0 9px}
+ .topbar .brand{font-size:21px}
+ .topbar .topbar-left .tag{display:none}
+ .topbar button{padding:7px 9px;font-size:11px}
+ .workspace{position:relative}
+ .serverbar{width:55px;padding:9px 5px}
+ .server-icon{width:40px;height:40px;font-size:18px}
+ .channelbar{width:calc(100% - 55px);max-width:260px;position:absolute;right:55px;top:0;bottom:0;z-index:4;box-shadow:8px 0 25px #0008}
+ .chatarea{width:100%;min-width:0}
+ .chatheader{padding:0 10px}
+ .messages{padding:12px}
+ .composer-wrap{padding:8px}
  .grid{grid-template-columns:1fr}
- .top{align-items:flex-start;flex-direction:column}
- .composer{flex-wrap:wrap}
- .composer button{width:100%}
- .messages{max-height:50vh}
+ .mobile-menu{display:inline-block}
+ .modal{padding:12px}
 }
 </style>
 </head>
-
 <body>
 
-<!-- ورود و ثبت نام -->
-<div id="authView" class="auth-wrap">
+<div id="authView">
  <div class="brand" style="text-align:center">✦ <span>ROCCO</span></div>
- <h1 id="authTitle">ورود به روکو</h1>
- <div class="field">
-  <label>ایمیل</label>
-  <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
- </div>
- <div class="field">
-  <label>رمز عبور</label>
-  <input id="password" type="password" autocomplete="current-password">
- </div>
+ <h2 id="authTitle" style="text-align:center">ورود به روکو</h2>
+ <div class="field"><label>ایمیل</label><input id="email" type="email" placeholder="name@example.com"></div>
+ <div class="field"><label>رمز عبور</label><input id="password" type="password"></div>
  <button id="authButton" style="width:100%" onclick="submitAuth()">ورود</button>
  <div id="authSwitch" class="auth-switch" onclick="toggleAuth()">حساب نداری؟ ثبت‌نام کن</div>
 </div>
 
-<!-- برنامه -->
-<div id="appView" class="app hidden">
-
- <header class="top">
-  <div>
+<div id="appView" class="hidden">
+ <header class="topbar">
+  <div class="topbar-right">
    <div class="brand">✦ <span>ROCCO</span></div>
-   <div class="muted">Gang Community</div>
+   <span class="tag">GANG COMMUNITY</span>
   </div>
-
-  <div class="top-actions">
-   <span id="whoami" class="tag"></span>
-   <button class="secondary" onclick="openMyProfile()">پروفایل من</button>
-   <button class="secondary" onclick="openDM()">پیام خصوصی</button>
+  <div class="topbar-left">
    <button class="secondary" onclick="openNotifications()">اعلان‌ها <span id="notificationCount"></span></button>
+   <button class="secondary" onclick="openDM()">پیام خصوصی</button>
    <button id="adminButton" class="hidden" onclick="openAdmin()">⚙ مدیریت</button>
-   <button class="secondary" onclick="signOut()">خروج</button>
   </div>
  </header>
 
- <div class="grid" style="margin-bottom:15px">
-  <div class="card">
-   <h3>اعضای آنلاین</h3>
-   <div id="onlineMembers" class="muted">در حال دریافت...</div>
-  </div>
-  <div class="card">
-   <h3>رتبه‌بندی اعضا</h3>
-   <div id="leaderboard" class="muted">در حال دریافت...</div>
-  </div>
- </div>
-
- <div class="card" style="margin-bottom:15px">
-  <h3>📢 اطلاعیه‌های رسمی</h3>
-  <div id="announcements"><div class="empty">در حال دریافت اطلاعیه‌ها...</div></div>
- </div>
-
- <div class="layout">
-  <aside class="sidebar">
-   <div class="side-title">گفت‌وگوها</div>
-   <div id="channelList"></div>
-   <div id="channelHint" class="muted">کانالی وجود ندارد.</div>
+ <div class="workspace">
+  <aside class="serverbar">
+   <div class="server-icon active" title="ROCCO">R</div>
+   <div class="server-divider"></div>
+   <div class="server-icon" title="پیام خصوصی" onclick="openDM()">✉</div>
+   <div class="server-icon" title="اعلان‌ها" onclick="openNotifications()">♢</div>
+   <div class="server-icon" title="پروفایل" onclick="openMyProfile()">◉</div>
   </aside>
 
-  <main class="main">
-   <div class="chat-head">
-    <div>
-     <strong id="channelTitle">عمومی</strong>
-     <div id="channelSub" class="muted">پیام‌های کانال</div>
+  <aside class="channelbar">
+   <div class="channelbar-head">
+    <span>ROCCO SERVER</span>
+    <span class="muted">⌄</span>
+   </div>
+   <div class="channel-scroll">
+    <div class="category">اطلاعیه‌ها</div>
+    <button class="channel" onclick="scrollAnnouncements()">📢 اطلاعیه‌های رسمی</button>
+    <div class="category">کانال‌های متنی <span>＋</span></div>
+    <div id="channelList"></div>
+    <div id="channelHint" class="muted" style="padding:10px">در حال دریافت کانال‌ها...</div>
+   </div>
+   <div class="userbar">
+    <div class="member-avatar" id="myAvatar">R</div>
+    <div class="userbar-info">
+     <strong id="whoami">عضو ROCCO</strong>
+     <span class="muted">آنلاین</span>
     </div>
-    <span class="tag" id="channelType">TEXT</span>
+    <div class="user-actions">
+     <button class="icon-btn" title="پروفایل" onclick="openMyProfile()">⚙</button>
+     <button class="icon-btn" title="خروج" onclick="signOut()">⇥</button>
+    </div>
    </div>
+  </aside>
 
-   <div id="messages" class="messages">
-    <div class="empty">در حال بارگذاری...</div>
+  <main class="chatarea">
+   <div class="chatheader">
+    <div class="chatheader-title"><span>#</span><strong id="channelTitle">عمومی</strong><div id="channelSub" class="muted">پیام‌های کانال</div></div>
+    <div class="chatheader-tools">
+     <span class="tag" id="channelType">TEXT</span>
+     <button class="secondary mobile-menu" onclick="toggleMembers()">اعضا</button>
+    </div>
    </div>
-
-   <div id="composer" class="composer">
-    <input id="messageInput" maxlength="3000" placeholder="پیامت را بنویس..." onkeydown="if(event.key==='Enter')sendMessage()">
-    <button onclick="sendMessage()">ارسال</button>
+   <div id="messages" class="messages"><div class="empty">در حال بارگذاری پیام‌ها...</div></div>
+   <div id="composer" class="composer-wrap">
+    <div class="composer">
+     <input id="messageInput" maxlength="3000" placeholder="پیامت را در این کانال بنویس..." onkeydown="if(event.key==='Enter')sendMessage()">
+     <button onclick="sendMessage()">ارسال</button>
+    </div>
    </div>
   </main>
+
+  <aside class="memberbar" id="memberbar">
+   <div class="member-title">اعضای آنلاین</div>
+   <div id="onlineMembers"><div class="muted">در حال دریافت...</div></div>
+   <div class="member-title">رتبه‌بندی اعضا</div>
+   <div id="leaderboard"><div class="muted">در حال دریافت...</div></div>
+  </aside>
  </div>
 </div>
 
 <!-- پروفایل -->
 <div id="profileModal" class="modal-back hidden" onclick="if(event.target===this)closeModal('profileModal')">
  <section class="modal" style="width:min(650px,100%)">
-  <div class="modal-head">
-   <h2>پروفایل عضو</h2>
-   <button class="secondary" onclick="closeModal('profileModal')">بستن</button>
-  </div>
-
+  <div class="modal-head"><h2>پروفایل عضو</h2><button class="secondary" onclick="closeModal('profileModal')">بستن</button></div>
   <div id="profileBanner" class="profile-banner"></div>
   <div class="row" style="align-items:end;margin-top:-35px;padding:0 15px">
-   <img id="profileAvatar" class="profile-avatar" src="" alt="Avatar">
-   <div style="padding-bottom:10px">
-    <strong id="profileName">عضو ROCCO</strong>
-    <div id="profileRole" class="tag">Member</div>
-   </div>
+   <img id="profileAvatar" class="profile-avatar" src="" alt="">
+   <div style="padding-bottom:10px"><strong id="profileName">عضو ROCCO</strong><div id="profileRole" class="tag">Member</div></div>
   </div>
-
   <div id="profileBio" class="muted" style="padding:15px"></div>
-
   <div class="grid">
    <div class="stat"><strong id="profilePoints">0</strong><span class="muted">امتیاز</span></div>
    <div class="stat"><strong id="profileMessages">0</strong><span class="muted">پیام‌ها</span></div>
    <div class="stat"><strong id="profileLevel">1</strong><span class="muted">سطح فعالیت</span></div>
   </div>
-
   <div class="muted" style="margin-top:14px" id="profileJoined"></div>
   <div class="muted" id="profileStatus"></div>
-
   <div id="profileEdit" class="hidden">
-   <hr>
-   <h3>ویرایش پروفایل</h3>
-   <label>نام نمایشی</label>
-   <input id="editDisplayName" maxlength="35">
-   <label>بیوگرافی</label>
-   <textarea id="editBio" maxlength="300"></textarea>
-   <label>عکس پروفایل</label>
-   <input id="editAvatar" type="file" accept="image/*">
-   <label>بنر پروفایل</label>
-   <input id="editBanner" type="file" accept="image/*">
+   <hr><h3>ویرایش پروفایل</h3>
+   <label>نام نمایشی</label><input id="editDisplayName" maxlength="35">
+   <label>بیوگرافی</label><textarea id="editBio" maxlength="300"></textarea>
+   <label>عکس پروفایل</label><input id="editAvatar" type="file" accept="image/*">
+   <label>بنر پروفایل</label><input id="editBanner" type="file" accept="image/*">
    <button onclick="saveProfile()">ذخیره پروفایل</button>
   </div>
  </section>
@@ -232,1193 +247,547 @@ textarea{resize:vertical;min-height:90px}
 <!-- پیام خصوصی -->
 <div id="dmModal" class="modal-back hidden" onclick="if(event.target===this)closeModal('dmModal')">
  <section class="modal">
-  <div class="modal-head">
-   <h2>پیام خصوصی</h2>
-   <button class="secondary" onclick="closeModal('dmModal')">بستن</button>
-  </div>
-
+  <div class="modal-head"><h2>پیام خصوصی</h2><button class="secondary" onclick="closeModal('dmModal')">بستن</button></div>
   <div class="grid">
-   <div class="card">
-    <h3>انتخاب عضو</h3>
-    <input id="dmSearch" placeholder="جست‌وجوی عضو" oninput="renderDMUsers()">
-    <div id="dmUsers"></div>
-   </div>
-
-   <div class="card">
-    <h3 id="dmTitle">گفت‌وگوی خصوصی</h3>
-    <div id="dmMessages" style="height:300px;overflow:auto"></div>
-    <div class="row">
-     <input id="dmInput" maxlength="2000" placeholder="پیام خصوصی..." onkeydown="if(event.key==='Enter')sendDM()">
-     <button onclick="sendDM()">ارسال</button>
-    </div>
-   </div>
+   <div class="card"><h3>انتخاب عضو</h3><input id="dmSearch" placeholder="جست‌وجوی عضو" oninput="renderDMUsers()"><div id="dmUsers"></div></div>
+   <div class="card"><h3 id="dmTitle">گفت‌وگوی خصوصی</h3><div id="dmMessages" style="height:300px;overflow:auto"></div><div class="row"><input id="dmInput" maxlength="2000" placeholder="پیام خصوصی..." onkeydown="if(event.key==='Enter')sendDM()"><button onclick="sendDM()">ارسال</button></div></div>
   </div>
  </section>
 </div>
 
-<!-- اعلان ها -->
+<!-- اعلان‌ها -->
 <div id="notificationModal" class="modal-back hidden" onclick="if(event.target===this)closeModal('notificationModal')">
  <section class="modal" style="width:min(600px,100%)">
-  <div class="modal-head">
-   <h2>اعلان‌ها</h2>
-   <button class="secondary" onclick="closeModal('notificationModal')">بستن</button>
-  </div>
+  <div class="modal-head"><h2>اعلان‌ها</h2><button class="secondary" onclick="closeModal('notificationModal')">بستن</button></div>
   <div id="notificationList"></div>
+ </section>
+</div>
+
+<!-- اطلاعیه‌ها -->
+<div id="announcementModal" class="modal-back hidden" onclick="if(event.target===this)closeModal('announcementModal')">
+ <section class="modal" style="width:min(650px,100%)">
+  <div class="modal-head"><h2>اطلاعیه‌های رسمی</h2><button class="secondary" onclick="closeModal('announcementModal')">بستن</button></div>
+  <div id="announcements"></div>
  </section>
 </div>
 
 <!-- پنل مدیریت -->
 <div id="adminModal" class="modal-back hidden" onclick="if(event.target===this)closeAdmin()">
  <section class="modal">
-  <div class="modal-head">
-   <div>
-    <h2>پنل مدیریت ROCCO</h2>
-    <div class="muted">مدیریت اعضا، رول‌ها و اطلاعیه‌ها</div>
-   </div>
-   <button class="secondary" onclick="closeAdmin()">بستن</button>
-  </div>
-
+  <div class="modal-head"><div><h2>پنل مدیریت ROCCO</h2><div class="muted">مدیریت اعضا، رول‌ها و کانال‌ها</div></div><button class="secondary" onclick="closeAdmin()">بستن</button></div>
   <div class="grid">
-
    <div class="card" id="rolesSection">
     <h3>ساخت رول</h3>
-    <label>نام رول</label>
-    <input id="roleName" placeholder="Manager">
-    <label>رنگ رول</label>
-    <input id="roleColor" type="color" value="#985cff">
-    <label>مجوزهای رول</label>
-    <div id="rolePermissionGrid" class="permission-grid"></div>
-    <button onclick="saveRole()">ذخیره رول</button>
-    <div id="rolesList"></div>
+    <label>نام رول</label><input id="roleName" placeholder="Manager">
+    <label>رنگ رول</label><input id="roleColor" type="color" value="#985cff">
+    <label>مجوزهای رول</label><div id="rolePermissionGrid" class="permission-grid"></div>
+    <button onclick="saveRole()">ذخیره رول</button><div id="rolesList"></div>
    </div>
-
    <div class="card" id="membersSection">
-    <h3>اعضا</h3>
-    <input id="memberSearch" placeholder="جست‌وجو" oninput="renderMembers()">
-    <div id="membersList"></div>
+    <h3>اعضا</h3><input id="memberSearch" placeholder="جست‌وجو" oninput="renderMembers()"><div id="membersList"></div>
    </div>
-
    <div class="card" id="assignSection">
-    <h3>دادن رول</h3>
-    <label>عضو</label>
-    <select id="assignMember"></select>
-    <label>رول</label>
-    <select id="assignRole"></select>
-    <button onclick="assignRoleToMember()">ثبت رول</button>
-    <div id="assignmentsList"></div>
+    <h3>دادن رول</h3><label>عضو</label><select id="assignMember"></select>
+    <label>رول</label><select id="assignRole"></select>
+    <button onclick="assignRoleToMember()">ثبت رول</button><div id="assignmentsList"></div>
    </div>
-
    <div class="card" id="channelsSection">
     <h3>ساخت کانال متنی</h3>
     <input id="newChannelName" placeholder="channel_id">
     <input id="newChannelTitle" placeholder="عنوان کانال">
-    <button onclick="createChannel()">ساخت کانال</button>
-    <div id="adminChannelsList"></div>
+    <button onclick="createChannel()">ساخت کانال</button><div id="adminChannelsList"></div>
    </div>
-
    <div class="card" id="announcementSection">
     <h3>ارسال اطلاعیه رسمی</h3>
     <input id="announcementTitle" maxlength="100" placeholder="عنوان اطلاعیه">
     <textarea id="announcementContent" maxlength="3000" placeholder="متن اطلاعیه"></textarea>
     <button onclick="publishAnnouncement()">انتشار اطلاعیه</button>
    </div>
-
    <div class="card" id="moderationSection">
     <h3>سوابق مدیریت اعضا</h3>
     <select id="moderationMember"></select>
     <select id="moderationAction">
-     <option value="warn">اخطار</option>
-     <option value="mute">ثبت سابقه میوت</option>
-     <option value="ban">ثبت سابقه بن</option>
+     <option value="warn">اخطار</option><option value="mute">ثبت سابقه میوت</option><option value="ban">ثبت سابقه بن</option>
     </select>
     <textarea id="moderationReason" placeholder="دلیل اقدام"></textarea>
     <button onclick="saveModeration()">ثبت سابقه</button>
-    <div class="notice">ثبت سابقه به‌تنهایی دسترسی عضو را مسدود نمی‌کند. برای بن و میوت واقعی باید کنترل سمت سرور اضافه شود.</div>
+    <div class="notice">ثبت سابقه به‌تنهایی دسترسی عضو را مسدود نمی‌کند.</div>
     <div id="moderationList"></div>
    </div>
-
   </div>
  </section>
 </div>
 
-<!-- ویرایش دسترسی -->
+<!-- دسترسی عضو -->
 <div id="permissionModal" class="modal-back hidden" onclick="if(event.target===this)closeModal('permissionModal')">
  <section class="modal" style="width:min(620px,100%)">
-  <div class="modal-head">
-   <div>
-    <h2>دسترسی اختصاصی عضو</h2>
-    <div id="permissionMemberLabel" class="muted"></div>
-   </div>
-   <button class="secondary" onclick="closeModal('permissionModal')">بستن</button>
-  </div>
+  <div class="modal-head"><div><h2>دسترسی اختصاصی عضو</h2><div id="permissionMemberLabel" class="muted"></div></div><button class="secondary" onclick="closeModal('permissionModal')">بستن</button></div>
   <div id="memberPermissionGrid" class="permission-grid"></div>
   <button onclick="saveMemberPermissions()" style="margin-top:15px">ذخیره دسترسی‌ها</button>
  </section>
 </div>
-
 <div id="toast" class="toast hidden"></div>
 
 <script>
 const SUPABASE_URL="https://dhkehfgvoowrekrkjssa.supabase.co";
 const SUPABASE_KEY="sb_publishable_dZQIztxEhVBpR1sR3CAU4A_zbe5Ln6s";
-
-const OWNER_IDS=[
- "54102ddb-ab30-4e6e-8e79-cf6282cc878c",
- "747c6e6d-edb5-4c5d-8eb0-420f48d21522"
-];
-
+const OWNER_IDS=["54102ddb-ab30-4e6e-8e79-cf6282cc878c","747c6e6d-edb5-4c5d-8eb0-420f48d21522"];
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const PERMISSIONS=[
- ["kick_users","اخراج اعضا"],
- ["ban_users","مدیریت بن"],
- ["create_roles","ساخت رول"],
- ["edit_roles","ویرایش رول‌ها"],
- ["assign_roles","دادن رول"],
- ["create_voice","ساخت ویس"],
- ["delete_voice","حذف ویس"],
- ["create_text","ساخت کانال متنی"],
- ["delete_text","حذف کانال متنی"],
- ["manage_messages","مدیریت پیام‌ها"],
- ["view_logs","مشاهده سوابق"],
- ["manage_announcements","مدیریت اطلاعیه‌ها"]
+ ["kick_users","اخراج اعضا"],["ban_users","مدیریت بن"],
+ ["create_roles","ساخت رول"],["edit_roles","ویرایش رول‌ها"],
+ ["assign_roles","دادن رول"],["create_voice","ساخت ویس"],
+ ["delete_voice","حذف ویس"],["create_text","ساخت کانال متنی"],
+ ["delete_text","حذف کانال متنی"],["manage_messages","مدیریت پیام‌ها"],
+ ["view_logs","مشاهده سوابق"],["manage_announcements","مدیریت اطلاعیه‌ها"]
 ];
 
-let currentUser=null;
-let isOwner=false;
-let currentRole=null;
-let currentPermissions=[];
-
-let channels=[];
-let activeChannel=null;
-let messages=[];
-let members=[];
-let roles=[];
-let profiles=[];
-let selectedDMUser=null;
-let editingPermissionUserId=null;
-let viewedProfileId=null;
-let authMode="login";
-let poller=null;
-let presenceTimer=null;
-let notificationTimer=null;
+let currentUser=null,isOwner=false,currentRole=null,currentPermissions=[];
+let channels=[],activeChannel=null,messages=[],members=[],roles=[],profiles=[];
+let selectedDMUser=null,editingPermissionUserId=null,viewedProfileId=null;
+let authMode="login",poller=null,presenceTimer=null,notificationTimer=null;
 
 const $=id=>document.getElementById(id);
-
 function toast(message){
- $("toast").textContent=message;
- $("toast").classList.remove("hidden");
+ $("toast").textContent=message;$("toast").classList.remove("hidden");
  setTimeout(()=>$("toast").classList.add("hidden"),3500);
 }
-
 function esc(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
 function closeModal(id){$(id).classList.add("hidden")}
-
-function hasPermission(p){
- return isOwner||currentPermissions.includes(p);
+function hasPermission(p){return isOwner||currentPermissions.includes(p)}
+function toggleMembers(){
+ const bar=$("memberbar");
+ if(bar.style.display==="block")bar.style.display="";
+ else bar.style.display="block";
 }
-
+function scrollAnnouncements(){
+ $("announcementModal").classList.remove("hidden");
+ loadAnnouncements();
+}
 function permissionChecks(targetId,selected=[]){
  $(targetId).innerHTML=PERMISSIONS.map(([key,label])=>
- `<label class="perm">
-  <input type="checkbox" value="${key}" ${selected.includes(key)?"checked":""}>
-  <span>${label}</span>
- </label>`
- ).join("");
+ `<label class="perm"><input type="checkbox" value="${key}" ${selected.includes(key)?"checked":""}><span>${label}</span></label>`).join("");
 }
-
 function checkedPermissions(targetId){
  return [...$(targetId).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
 }
-
 function toggleAuth(){
  authMode=authMode==="login"?"signup":"login";
  $("authTitle").textContent=authMode==="login"?"ورود به روکو":"ساخت حساب روکو";
  $("authButton").textContent=authMode==="login"?"ورود":"ثبت‌نام";
  $("authSwitch").textContent=authMode==="login"?"حساب نداری؟ ثبت‌نام کن":"حساب داری؟ وارد شو";
 }
-
 async function submitAuth(){
- const email=$("email").value.trim();
- const password=$("password").value;
-
+ const email=$("email").value.trim(),password=$("password").value;
  if(!email||!password)return toast("ایمیل و رمز عبور را وارد کن.");
  if(password.length<6)return toast("رمز عبور باید حداقل ۶ کاراکتر باشد.");
-
  const result=authMode==="login"
  ?await db.auth.signInWithPassword({email,password})
  :await db.auth.signUp({email,password});
-
  if(result.error)return toast(result.error.message);
-
- if(authMode==="signup"&&!result.data.session)
-  return toast("ثبت‌نام انجام شد؛ ایمیلت را برای تأیید بررسی کن.");
-
+ if(authMode==="signup"&&!result.data.session)return toast("ثبت‌نام انجام شد؛ ایمیلت را برای تأیید بررسی کن.");
  await boot();
 }
-
 async function signOut(){
- stopTimers();
- await db.auth.signOut();
- currentUser=null;
- $("appView").classList.add("hidden");
- $("authView").classList.remove("hidden");
+ stopTimers();await db.auth.signOut();currentUser=null;
+ $("appView").classList.add("hidden");$("authView").classList.remove("hidden");
 }
-
 function stopTimers(){
  if(poller)clearInterval(poller);
  if(presenceTimer)clearInterval(presenceTimer);
  if(notificationTimer)clearInterval(notificationTimer);
 }
-
 async function boot(){
- const {data:{user}}=await db.auth.getUser();
- if(!user)return;
-
- currentUser=user;
- isOwner=OWNER_IDS.includes(user.id);
-
- if(!isOwner){
-  const own=await db.rpc("is_rocco_owner");
-  if(!own.error)isOwner=!!own.data;
- }
-
- await loadMyPermissions();
- await loadMyRole();
-
- $("authView").classList.add("hidden");
- $("appView").classList.remove("hidden");
+ const {data:{user}}=await db.auth.getUser();if(!user)return;
+ currentUser=user;isOwner=OWNER_IDS.includes(user.id);
+ if(!isOwner){const own=await db.rpc("is_rocco_owner");if(!own.error)isOwner=!!own.data}
+ await loadMyPermissions();await loadMyRole();
+ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");
  $("whoami").textContent=user.email||user.id.slice(0,8);
-
- $("adminButton").classList.toggle(
-  "hidden",
-  !(isOwner||currentPermissions.length)
- );
-
- await ensureProfile();
- await loadChannels();
- await loadAnnouncements();
- await loadLeaderboard();
- await refreshPresence();
- await loadNotifications();
-
+ $("adminButton").classList.toggle("hidden",!(isOwner||currentPermissions.length));
+ await ensureProfile();await loadChannels();await loadAnnouncements();
+ await loadLeaderboard();await refreshPresence();await loadNotifications();
  stopTimers();
-
- poller=setInterval(async()=>{
-  if(activeChannel)await loadMessages(false);
-  if(selectedDMUser)await loadDMMessages();
- },5000);
-
- presenceTimer=setInterval(async()=>{
-  await updatePresence();
-  await refreshPresence();
- },30000);
-
+ poller=setInterval(async()=>{if(activeChannel)await loadMessages(false);if(selectedDMUser)await loadDMMessages()},5000);
+ presenceTimer=setInterval(async()=>{await updatePresence();await refreshPresence()},30000);
  notificationTimer=setInterval(loadNotifications,15000);
 }
-
 async function loadMyPermissions(){
- currentPermissions=[];
- if(isOwner)return;
-
- const {data,error}=await db
- .from("rocco_member_permissions")
- .select("permissions")
- .eq("user_id",currentUser.id)
- .maybeSingle();
-
- if(error){console.warn(error);return}
- currentPermissions=data?.permissions||[];
+ currentPermissions=[];if(isOwner)return;
+ const {data,error}=await db.from("rocco_member_permissions").select("permissions").eq("user_id",currentUser.id).maybeSingle();
+ if(error){console.warn(error);return}currentPermissions=data?.permissions||[];
 }
-
 async function loadMyRole(){
- currentRole=null;
- if(isOwner)return;
-
- const {data,error}=await db
- .from("rocco_members")
- .select("*")
- .eq("user_id",currentUser.id)
- .maybeSingle();
-
+ currentRole=null;if(isOwner)return;
+ const {data,error}=await db.from("rocco_members").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error){console.warn(error);return}
-
- if(data?.role_id){
-  const r=await db.from("rocco_roles").select("*").eq("id",data.role_id).maybeSingle();
-  currentRole=r.data||null;
- }
+ if(data?.role_id){const r=await db.from("rocco_roles").select("*").eq("id",data.role_id).maybeSingle();currentRole=r.data||null}
 }
 
 /* پروفایل */
-
 async function ensureProfile(){
- const {data,error}=await db
-  .from("rocco_profiles")
-  .select("*")
-  .eq("user_id",currentUser.id)
-  .maybeSingle();
-
+ const {data,error}=await db.from("rocco_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error){console.warn("Profile:",error.message);return}
-
  if(!data){
-  const {error:insertError}=await db.from("rocco_profiles").insert({
-   user_id:currentUser.id,
-   bio:"",
-   created_at:new Date().toISOString()
-  });
+  const {error:insertError}=await db.from("rocco_profiles").insert({user_id:currentUser.id,bio:"",created_at:new Date().toISOString()});
   if(insertError)console.warn(insertError.message);
  }
 }
-
-async function openMyProfile(){
- await showProfile(currentUser.id,true);
-}
-
+async function openMyProfile(){await showProfile(currentUser.id,true)}
 async function showProfile(userId,editable=false){
  viewedProfileId=userId;
-
- const {data:profile,error}=await db
-  .from("rocco_profiles")
-  .select("*")
-  .eq("user_id",userId)
-  .maybeSingle();
-
+ const {data:profile,error}=await db.from("rocco_profiles").select("*").eq("user_id",userId).maybeSingle();
  if(error)return toast("خطای دریافت پروفایل: "+error.message);
-
- const {data:stats}=await db
-  .from("rocco_member_stats")
-  .select("*")
-  .eq("user_id",userId)
-  .maybeSingle();
-
- const {data:member}=await db
-  .from("rocco_members")
-  .select("*")
-  .eq("user_id",userId)
-  .maybeSingle();
-
- let roleName="Member";
- let roleColor="#aaa";
-
+ const {data:stats}=await db.from("rocco_member_stats").select("*").eq("user_id",userId).maybeSingle();
+ const {data:member}=await db.from("rocco_members").select("*").eq("user_id",userId).maybeSingle();
+ let roleName="Member",roleColor="#aaa";
  if(member?.role_id){
-  const {data:role}=await db
-   .from("rocco_roles")
-   .select("*")
-   .eq("id",member.role_id)
-   .maybeSingle();
-
-  if(role){
-   roleName=role.name;
-   roleColor=role.color||roleColor;
-  }
+  const {data:role}=await db.from("rocco_roles").select("*").eq("id",member.role_id).maybeSingle();
+  if(role){roleName=role.name;roleColor=role.color||roleColor}
  }
-
  const points=stats?.points||0;
- const level=Math.floor(points/100)+1;
-
- $("profileName").textContent=profile?.display_name||
-  (userId===currentUser.id?(currentUser.email||"عضو"):"عضو ROCCO");
-
- $("profileRole").textContent=roleName;
- $("profileRole").style.color=roleColor;
-
+ $("profileName").textContent=profile?.display_name||(userId===currentUser.id?(currentUser.email||"عضو"):"عضو ROCCO");
+ $("profileRole").textContent=roleName;$("profileRole").style.color=roleColor;
  $("profileBio").textContent=profile?.bio||"هنوز بیوگرافی ثبت نشده است.";
- $("profilePoints").textContent=points;
- $("profileMessages").textContent=stats?.message_count||0;
- $("profileLevel").textContent=level;
-
+ $("profilePoints").textContent=points;$("profileMessages").textContent=stats?.message_count||0;
+ $("profileLevel").textContent=Math.floor(points/100)+1;
  $("profileAvatar").src=profile?.avatar_url||"";
- $("profileBanner").style.backgroundImage=profile?.banner_url?
-  `url("${profile.banner_url}")`:"linear-gradient(120deg,#241333,#111)";
-
- $("profileJoined").textContent="تاریخ عضویت: "+
-  (profile?.created_at?new Date(profile.created_at).toLocaleDateString("fa-IR"):"نامشخص");
-
+ $("profileBanner").style.backgroundImage=profile?.banner_url?`url("${profile.banner_url}")`:"linear-gradient(120deg,#351326,#111)";
+ $("profileJoined").textContent="تاریخ عضویت: "+(profile?.created_at?new Date(profile.created_at).toLocaleDateString("fa-IR"):"نامشخص");
  $("profileStatus").textContent=userId===currentUser.id?"پروفایل خودت":"پروفایل عضو";
-
  $("profileEdit").classList.toggle("hidden",!editable);
-
- if(editable){
-  $("editDisplayName").value=profile?.display_name||"";
-  $("editBio").value=profile?.bio||"";
- }
-
+ if(editable){$("editDisplayName").value=profile?.display_name||"";$("editBio").value=profile?.bio||""}
  $("profileModal").classList.remove("hidden");
 }
-
 async function uploadProfileImage(file,path){
  if(!file)return null;
-
- if(file.size>3*1024*1024)
-  throw new Error("حجم تصویر باید کمتر از ۳ مگابایت باشد.");
-
- if(!file.type.startsWith("image/"))
-  throw new Error("فایل انتخاب‌شده تصویر نیست.");
-
+ if(file.size>3*1024*1024)throw new Error("حجم تصویر باید کمتر از ۳ مگابایت باشد.");
+ if(!file.type.startsWith("image/"))throw new Error("فایل انتخاب‌شده تصویر نیست.");
  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
  const filePath=`${currentUser.id}/${path}_${Date.now()}.${ext}`;
-
- const {error}=await db.storage
-  .from("rocco-profiles")
-  .upload(filePath,file,{upsert:true,contentType:file.type});
-
+ const {error}=await db.storage.from("rocco-profiles").upload(filePath,file,{upsert:true,contentType:file.type});
  if(error)throw error;
-
  const {data}=db.storage.from("rocco-profiles").getPublicUrl(filePath);
  return data.publicUrl;
 }
-
 async function saveProfile(){
  if(viewedProfileId!==currentUser.id)return;
-
  try{
-  const {data:old}=await db.from("rocco_profiles")
-   .select("*").eq("user_id",currentUser.id).maybeSingle();
-
-  let avatar=old?.avatar_url||null;
-  let banner=old?.banner_url||null;
-
-  const avatarFile=$("editAvatar").files[0];
-  const bannerFile=$("editBanner").files[0];
-
+  const {data:old}=await db.from("rocco_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
+  let avatar=old?.avatar_url||null,banner=old?.banner_url||null;
+  const avatarFile=$("editAvatar").files[0],bannerFile=$("editBanner").files[0];
   if(avatarFile)avatar=await uploadProfileImage(avatarFile,"avatar");
   if(bannerFile)banner=await uploadProfileImage(bannerFile,"banner");
-
-  const payload={
-   user_id:currentUser.id,
-   display_name:$("editDisplayName").value.trim().slice(0,35),
-   bio:$("editBio").value.trim().slice(0,300),
-   avatar_url:avatar,
-   banner_url:banner,
-   updated_at:new Date().toISOString()
-  };
-
+  const payload={user_id:currentUser.id,display_name:$("editDisplayName").value.trim().slice(0,35),bio:$("editBio").value.trim().slice(0,300),avatar_url:avatar,banner_url:banner,updated_at:new Date().toISOString()};
   const {error}=await db.from("rocco_profiles").upsert(payload,{onConflict:"user_id"});
   if(error)throw error;
-
-  toast("پروفایل ذخیره شد.");
-  await showProfile(currentUser.id,true);
- }catch(e){
-  toast("خطای ذخیره پروفایل: "+e.message);
- }
+  toast("پروفایل ذخیره شد.");await showProfile(currentUser.id,true);
+ }catch(e){toast("خطای ذخیره پروفایل: "+e.message)}
 }
 
-/* حضور آنلاین */
-
+/* آنلاین بودن */
 async function updatePresence(){
  if(!currentUser)return;
-
- const {error}=await db.from("rocco_presence").upsert({
-  user_id:currentUser.id,
-  last_seen:new Date().toISOString()
- },{onConflict:"user_id"});
-
+ const {error}=await db.from("rocco_presence").upsert({user_id:currentUser.id,last_seen:new Date().toISOString()},{onConflict:"user_id"});
  if(error)console.warn("Presence:",error.message);
 }
-
 async function refreshPresence(){
  await updatePresence();
-
- const {data,error}=await db
-  .from("rocco_presence")
-  .select("user_id,last_seen")
-  .order("last_seen",{ascending:false})
-  .limit(100);
-
- if(error){
-  $("onlineMembers").textContent="خطای دریافت وضعیت اعضا";
-  return;
- }
-
- const online=(data||[]).filter(x=>
-  Date.now()-new Date(x.last_seen).getTime()<120000
- );
-
- $("onlineMembers").innerHTML=online.length?
-  online.map(x=>`
-   <div class="list-item">
-    <span class="member-line">
-     <span class="online-dot"></span>
-     <span>${esc(x.user_id===currentUser.id?"شما":x.user_id.slice(0,8))}</span>
-    </span>
-    <button class="secondary" onclick="showProfile('${x.user_id}')">پروفایل</button>
-   </div>
-  `).join("")
-  :'<div class="muted">فعلاً عضوی آنلاین نیست.</div>';
+ const {data,error}=await db.from("rocco_presence").select("user_id,last_seen").order("last_seen",{ascending:false}).limit(100);
+ if(error){$("onlineMembers").textContent="خطای دریافت وضعیت اعضا";return}
+ const online=(data||[]).filter(x=>Date.now()-new Date(x.last_seen).getTime()<120000);
+ $("onlineMembers").innerHTML=online.length?online.map(x=>`
+  <div class="member-row" onclick="showProfile('${x.user_id}')">
+   <div class="member-avatar">${x.user_id===currentUser.id?"ش":"R"}</div>
+   <span class="online-dot"></span><span class="member-name">${esc(x.user_id===currentUser.id?"شما":x.user_id.slice(0,8))}</span>
+  </div>`).join(""):'<div class="muted">فعلاً عضوی آنلاین نیست.</div>';
 }
 
-/* کانال ها و چت عمومی */
-
+/* کانال و پیام */
 async function loadChannels(){
- const {data,error}=await db
-  .from("rocco_channels")
-  .select("*")
-  .order("created_at",{ascending:true});
-
- if(error){
-  $("channelHint").textContent="خطای دریافت کانال‌ها: "+error.message;
-  return;
- }
-
+ const {data,error}=await db.from("rocco_channels").select("*").order("created_at",{ascending:true});
+ if(error){$("channelHint").textContent="خطای دریافت کانال‌ها: "+error.message;return}
  channels=data||[];
-
- if(!channels.length){
-  $("channelHint").textContent="هنوز کانالی ساخته نشده.";
-  return;
- }
-
- $("channelHint").textContent="";
- renderChannels();
-
- if(!activeChannel||!channels.some(c=>c.id===activeChannel.id))
-  await selectChannel(channels[0].id);
+ if(!channels.length){$("channelHint").textContent="هنوز کانالی ساخته نشده.";return}
+ $("channelHint").textContent="";renderChannels();
+ if(!activeChannel||!channels.some(c=>c.id===activeChannel.id))await selectChannel(channels[0].id);
 }
-
 function renderChannels(){
  $("channelList").innerHTML=channels.map(c=>`
-  <button class="channel ${activeChannel?.id===c.id?"active":""}"
-   onclick="selectChannel('${c.id}')">
-   # ${esc(c.title||c.name||"کانال")}
-  </button>
- `).join("");
+  <button class="channel ${activeChannel?.id===c.id?"active":""}" onclick="selectChannel('${c.id}')">
+   <span class="channel-symbol">#</span>${esc(c.title||c.name||"کانال")}
+  </button>`).join("");
 }
-
 async function selectChannel(id){
- const channel=channels.find(c=>String(c.id)===String(id));
- if(!channel)return;
-
- activeChannel=channel;
- $("channelTitle").textContent=channel.title||channel.name;
+ const channel=channels.find(c=>String(c.id)===String(id));if(!channel)return;
+ activeChannel=channel;$("channelTitle").textContent=channel.title||channel.name;
  $("channelType").textContent=(channel.type||"text").toUpperCase();
-
- $("channelSub").textContent=channel.restricted_sending?
-  "ارسال محدود شده":"گفت‌وگوی اعضا";
-
- renderChannels();
- $("composer").classList.toggle("hidden",!canSendToChannel(channel));
+ $("channelSub").textContent=channel.restricted_sending?"ارسال محدود شده":"گفت‌وگوی اعضا";
+ renderChannels();$("composer").classList.toggle("hidden",!canSendToChannel(channel));
  await loadMessages();
 }
-
 function canSendToChannel(channel){
  if(isOwner)return true;
- if(channel.restricted_sending)
-  return (channel.allowed_user_ids||[]).includes(currentUser.id);
+ if(channel.restricted_sending)return (channel.allowed_user_ids||[]).includes(currentUser.id);
  return true;
 }
-
 async function loadMessages(showLoading=true){
  if(!activeChannel)return;
-
  if(showLoading)$("messages").innerHTML='<div class="empty">در حال دریافت پیام‌ها...</div>';
-
- const {data,error}=await db
-  .from("rocco_messages")
-  .select("*")
-  .eq("channel_id",activeChannel.id)
-  .order("created_at",{ascending:true})
-  .limit(150);
-
- if(error){
-  $("messages").innerHTML=`<div class="empty">خطای دریافت پیام‌ها: ${esc(error.message)}</div>`;
-  return;
- }
-
+ const {data,error}=await db.from("rocco_messages").select("*").eq("channel_id",activeChannel.id).order("created_at",{ascending:true}).limit(150);
+ if(error){$("messages").innerHTML=`<div class="empty">خطای دریافت پیام‌ها: ${esc(error.message)}</div>`;return}
  messages=data||[];
-
- $("messages").innerHTML=messages.length?
-  messages.map(m=>`
-   <div class="msg">
-    <div class="meta">
-     <span onclick="showProfile('${m.user_id}')" style="cursor:pointer">
-      ${esc(m.username||m.email||String(m.user_id||"عضو").slice(0,8))}
-     </span>
-     · ${m.created_at?new Date(m.created_at).toLocaleString("fa-IR"):""}
-    </div>
-    <div>${esc(m.content||m.message||"")}</div>
+ const userIds=[...new Set(messages.map(m=>m.user_id).filter(Boolean))];
+ let profileMap={};
+ if(userIds.length){
+  const p=await db.from("rocco_profiles").select("user_id,display_name,avatar_url").in("user_id",userIds);
+  (p.data||[]).forEach(x=>profileMap[x.user_id]=x);
+ }
+ $("messages").innerHTML=messages.length?messages.map(m=>{
+  const p=profileMap[m.user_id]||{};
+  const name=p.display_name||m.username||m.email||String(m.user_id||"عضو").slice(0,8);
+  return `<div class="msg">
+   <div class="msg-avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:"R"}</div>
+   <div class="msg-content">
+    <div class="msg-meta"><span class="msg-name" onclick="showProfile('${m.user_id}')">${esc(name)}</span><span class="msg-time">${m.created_at?new Date(m.created_at).toLocaleString("fa-IR"):""}</span></div>
+    <div class="msg-text">${esc(m.content||m.message||"")}</div>
    </div>
-  `).join("")
-  :'<div class="empty">هنوز پیامی ارسال نشده است.</div>';
-
+  </div>`}).join(""):'<div class="empty">هنوز پیامی ارسال نشده است.</div>';
  $("messages").scrollTop=$("messages").scrollHeight;
 }
-
 async function sendMessage(){
- const content=$("messageInput").value.trim();
- if(!content||!activeChannel)return;
-
- if(!canSendToChannel(activeChannel))
-  return toast("اجازه ارسال در این کانال را نداری.");
-
- const payload={
-  channel_id:activeChannel.id,
-  user_id:currentUser.id,
-  content
- };
-
- const {error}=await db.from("rocco_messages").insert(payload);
+ const content=$("messageInput").value.trim();if(!content||!activeChannel)return;
+ if(!canSendToChannel(activeChannel))return toast("اجازه ارسال در این کانال را نداری.");
+ const {error}=await db.from("rocco_messages").insert({channel_id:activeChannel.id,user_id:currentUser.id,content});
  if(error)return toast("خطای ارسال پیام: "+error.message);
-
- $("messageInput").value="";
- await loadMessages(false);
+ $("messageInput").value="";await loadMessages(false);
 }
 
 /* پیام خصوصی */
-
 async function openDM(){
- $("dmModal").classList.remove("hidden");
- selectedDMUser=null;
+ $("dmModal").classList.remove("hidden");selectedDMUser=null;
  $("dmTitle").textContent="یک عضو را انتخاب کن";
  $("dmMessages").innerHTML='<div class="empty">یک عضو را انتخاب کن.</div>';
  await loadDMUsers();
 }
-
 async function loadDMUsers(){
- const {data,error}=await db.from("rocco_profiles")
-  .select("user_id,display_name,avatar_url")
-  .neq("user_id",currentUser.id)
-  .limit(100);
-
- if(error){
-  $("dmUsers").innerHTML='<div class="muted">دریافت اعضا ممکن نیست. دسترسی خواندن پروفایل‌ها را بررسی کن.</div>';
-  return;
- }
-
- profiles=data||[];
- renderDMUsers();
+ const {data,error}=await db.from("rocco_profiles").select("user_id,display_name,avatar_url").neq("user_id",currentUser.id).limit(100);
+ if(error){$("dmUsers").innerHTML='<div class="muted">دریافت اعضا ممکن نیست. دسترسی خواندن پروفایل‌ها را بررسی کن.</div>';return}
+ profiles=data||[];renderDMUsers();
 }
-
 function renderDMUsers(){
  const q=($("dmSearch").value||"").toLowerCase();
-
- const filtered=profiles.filter(p=>
-  (p.display_name||p.user_id).toLowerCase().includes(q)
- );
-
+ const filtered=profiles.filter(p=>(p.display_name||p.user_id).toLowerCase().includes(q));
  $("dmUsers").innerHTML=filtered.map(p=>`
-  <div class="list-item">
-   <span>${esc(p.display_name||p.user_id.slice(0,8))}</span>
-   <button class="secondary" onclick="selectDMUser('${p.user_id}','${esc(p.display_name||"عضو")}')">پیام</button>
-  </div>
- `).join("")||'<div class="muted">عضوی پیدا نشد.</div>';
+  <div class="list-item"><span>${esc(p.display_name||p.user_id.slice(0,8))}</span>
+  <button class="secondary" onclick="selectDMUser('${p.user_id}','${esc(p.display_name||"عضو")}')">پیام</button></div>`).join("")||'<div class="muted">عضوی پیدا نشد.</div>';
 }
-
 async function selectDMUser(userId,name){
- selectedDMUser={user_id:userId,name};
- $("dmTitle").textContent=name;
- await loadDMMessages();
+ selectedDMUser={user_id:userId,name};$("dmTitle").textContent=name;await loadDMMessages();
 }
-
 async function loadDMMessages(){
  if(!selectedDMUser)return;
-
  const other=selectedDMUser.user_id;
-
- const {data,error}=await db.from("rocco_private_messages")
-  .select("*")
-  .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${other}),and(sender_id.eq.${other},recipient_id.eq.${currentUser.id})`)
-  .order("created_at",{ascending:true})
-  .limit(100);
-
- if(error){
-  $("dmMessages").innerHTML=`<div class="muted">خطای دریافت پیام خصوصی: ${esc(error.message)}</div>`;
-  return;
- }
-
+ const {data,error}=await db.from("rocco_private_messages").select("*")
+ .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${other}),and(sender_id.eq.${other},recipient_id.eq.${currentUser.id})`)
+ .order("created_at",{ascending:true}).limit(100);
+ if(error){$("dmMessages").innerHTML=`<div class="muted">خطای دریافت پیام خصوصی: ${esc(error.message)}</div>`;return}
  const rows=data||[];
-
  $("dmMessages").innerHTML=rows.map(m=>`
-  <div class="msg">
-   <div class="meta">${m.sender_id===currentUser.id?"شما":"عضو"} · ${new Date(m.created_at).toLocaleString("fa-IR")}</div>
-   ${esc(m.content)}
-  </div>
- `).join("")||'<div class="empty">هنوز پیامی وجود ندارد.</div>';
-
+  <div class="msg"><div class="meta">${m.sender_id===currentUser.id?"شما":"عضو"} · ${new Date(m.created_at).toLocaleString("fa-IR")}</div>${esc(m.content)}</div>`).join("")||'<div class="empty">هنوز پیامی وجود ندارد.</div>';
  $("dmMessages").scrollTop=$("dmMessages").scrollHeight;
-
- const unread=rows.filter(m=>
-  m.recipient_id===currentUser.id&&!m.read_at
- );
-
- for(const m of unread){
-  await db.from("rocco_private_messages")
-   .update({read_at:new Date().toISOString()})
-   .eq("id",m.id)
-   .eq("recipient_id",currentUser.id);
- }
+ const unread=rows.filter(m=>m.recipient_id===currentUser.id&&!m.read_at);
+ for(const m of unread)await db.from("rocco_private_messages").update({read_at:new Date().toISOString()}).eq("id",m.id).eq("recipient_id",currentUser.id);
 }
-
 async function sendDM(){
  if(!selectedDMUser)return toast("اول یک عضو را انتخاب کن.");
-
- const content=$("dmInput").value.trim();
- if(!content)return;
-
- const {error}=await db.from("rocco_private_messages").insert({
-  sender_id:currentUser.id,
-  recipient_id:selectedDMUser.user_id,
-  content
- });
-
+ const content=$("dmInput").value.trim();if(!content)return;
+ const {error}=await db.from("rocco_private_messages").insert({sender_id:currentUser.id,recipient_id:selectedDMUser.user_id,content});
  if(error)return toast("خطای ارسال پیام خصوصی: "+error.message);
-
- $("dmInput").value="";
- await loadDMMessages();
+ $("dmInput").value="";await loadDMMessages();
 }
 
-/* اعلان ها */
-
+/* اعلان‌ها */
 async function loadNotifications(){
- const {data,error}=await db.from("rocco_notifications")
-  .select("*")
-  .eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false})
-  .limit(30);
-
- if(error){
-  console.warn(error.message);
-  return;
- }
-
- const rows=data||[];
- const unread=rows.filter(x=>!x.read_at).length;
-
+ const {data,error}=await db.from("rocco_notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ if(error){console.warn(error.message);return}
+ const rows=data||[],unread=rows.filter(x=>!x.read_at).length;
  $("notificationCount").textContent=unread?`(${unread})`:"";
  $("notificationList").innerHTML=rows.map(n=>`
-  <div class="notification">
-   <strong>${esc(n.title||"اعلان جدید")}</strong>
-   <p>${esc(n.body||"")}</p>
-   <div class="muted">${new Date(n.created_at).toLocaleString("fa-IR")}</div>
-   ${!n.read_at?`<button class="secondary" onclick="markNotificationRead('${n.id}')">خوانده شد</button>`:""}
-  </div>
- `).join("")||'<div class="empty">اعلانی وجود ندارد.</div>';
+  <div class="notification"><strong>${esc(n.title||"اعلان جدید")}</strong><p>${esc(n.body||"")}</p>
+  <div class="muted">${new Date(n.created_at).toLocaleString("fa-IR")}</div>
+  ${!n.read_at?`<button class="secondary" onclick="markNotificationRead('${n.id}')">خوانده شد</button>`:""}</div>`).join("")||'<div class="empty">اعلانی وجود ندارد.</div>';
 }
-
-async function openNotifications(){
- await loadNotifications();
- $("notificationModal").classList.remove("hidden");
-}
-
+async function openNotifications(){await loadNotifications();$("notificationModal").classList.remove("hidden")}
 async function markNotificationRead(id){
- const {error}=await db.from("rocco_notifications")
-  .update({read_at:new Date().toISOString()})
-  .eq("id",id)
-  .eq("user_id",currentUser.id);
-
- if(error)return toast("خطا: "+error.message);
- await loadNotifications();
+ const {error}=await db.from("rocco_notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id);
+ if(error)return toast("خطا: "+error.message);await loadNotifications();
 }
 
-/* رتبه بندی */
-
+/* رتبه‌بندی و اطلاعیه‌ها */
 async function loadLeaderboard(){
- const {data,error}=await db.from("rocco_member_stats")
-  .select("user_id,points,message_count")
-  .order("points",{ascending:false})
-  .limit(10);
-
- if(error){
-  $("leaderboard").textContent="خطای دریافت رتبه‌بندی";
-  return;
- }
-
+ const {data,error}=await db.from("rocco_member_stats").select("user_id,points,message_count").order("points",{ascending:false}).limit(10);
+ if(error){$("leaderboard").textContent="خطای دریافت رتبه‌بندی";return}
  $("leaderboard").innerHTML=(data||[]).map((x,i)=>`
-  <div class="list-item">
-   <span>${i+1}. ${esc(x.user_id===currentUser.id?"شما":x.user_id.slice(0,8))}</span>
-   <span class="tag">${x.points||0} امتیاز</span>
-  </div>
- `).join("")||"هنوز امتیازی ثبت نشده است.";
+  <div class="list-item"><span>${i+1}. ${esc(x.user_id===currentUser.id?"شما":x.user_id.slice(0,8))}</span><span class="tag">${x.points||0}</span></div>`).join("")||"هنوز امتیازی ثبت نشده است.";
 }
-
-/* اطلاعیه ها */
-
 async function loadAnnouncements(){
- const {data,error}=await db.from("rocco_announcements")
-  .select("*")
-  .eq("is_published",true)
-  .order("created_at",{ascending:false})
-  .limit(20);
-
- if(error){
-  $("announcements").innerHTML='<div class="muted">دریافت اطلاعیه‌ها ممکن نیست.</div>';
-  return;
- }
-
+ const {data,error}=await db.from("rocco_announcements").select("*").eq("is_published",true).order("created_at",{ascending:false}).limit(20);
+ if(error){$("announcements").innerHTML='<div class="muted">دریافت اطلاعیه‌ها ممکن نیست.</div>';return}
  $("announcements").innerHTML=(data||[]).map(a=>`
-  <div class="announcement">
-   <strong>${esc(a.title)}</strong>
-   <p>${esc(a.content)}</p>
-   <div class="muted">${new Date(a.created_at).toLocaleString("fa-IR")}</div>
-  </div>
- `).join("")||'<div class="empty">اطلاعیه‌ای منتشر نشده است.</div>';
+  <div class="announcement"><strong>${esc(a.title)}</strong><p>${esc(a.content)}</p><div class="muted">${new Date(a.created_at).toLocaleString("fa-IR")}</div></div>`).join("")||'<div class="empty">اطلاعیه‌ای منتشر نشده است.</div>';
 }
-
 async function publishAnnouncement(){
- if(!hasPermission("manage_announcements"))
-  return toast("اجازه انتشار اطلاعیه نداری.");
-
- const title=$("announcementTitle").value.trim();
- const content=$("announcementContent").value.trim();
-
+ if(!hasPermission("manage_announcements"))return toast("اجازه انتشار اطلاعیه نداری.");
+ const title=$("announcementTitle").value.trim(),content=$("announcementContent").value.trim();
  if(!title||!content)return toast("عنوان و متن را وارد کن.");
-
- const {error}=await db.from("rocco_announcements").insert({
-  author_id:currentUser.id,
-  title,
-  content,
-  is_published:true
- });
-
+ const {error}=await db.from("rocco_announcements").insert({author_id:currentUser.id,title,content,is_published:true});
  if(error)return toast("خطای انتشار: "+error.message);
-
- $("announcementTitle").value="";
- $("announcementContent").value="";
-
- await loadAnnouncements();
- toast("اطلاعیه منتشر شد.");
+ $("announcementTitle").value="";$("announcementContent").value="";
+ await loadAnnouncements();toast("اطلاعیه منتشر شد.");
 }
 
-/* پنل مدیریت و رول ها */
-
+/* مدیریت */
 async function openAdmin(){
- if(!(isOwner||currentPermissions.length))
-  return toast("دسترسی غیرمجاز");
-
- $("adminModal").classList.remove("hidden");
-
- permissionChecks("rolePermissionGrid");
-
- await Promise.all([
-  loadRoles(),
-  loadMembers(),
-  loadAdminChannels(),
-  loadModeration()
- ]);
-
+ if(!(isOwner||currentPermissions.length))return toast("دسترسی غیرمجاز");
+ $("adminModal").classList.remove("hidden");permissionChecks("rolePermissionGrid");
+ await Promise.all([loadRoles(),loadMembers(),loadAdminChannels(),loadModeration()]);
  applyAdminVisibility();
 }
-
 function closeAdmin(){closeModal("adminModal")}
-
 function applyAdminVisibility(){
  const sections=[
-  ["rolesSection",isOwner||hasPermission("create_roles")||hasPermission("edit_roles")],
-  ["membersSection",isOwner||hasPermission("assign_roles")],
-  ["assignSection",isOwner||hasPermission("assign_roles")],
-  ["channelsSection",isOwner||hasPermission("create_text")||hasPermission("delete_text")],
-  ["announcementSection",isOwner||hasPermission("manage_announcements")],
-  ["moderationSection",isOwner||hasPermission("view_logs")||hasPermission("manage_messages")||hasPermission("ban_users")]
+ ["rolesSection",isOwner||hasPermission("create_roles")||hasPermission("edit_roles")],
+ ["membersSection",isOwner||hasPermission("assign_roles")],
+ ["assignSection",isOwner||hasPermission("assign_roles")],
+ ["channelsSection",isOwner||hasPermission("create_text")||hasPermission("delete_text")],
+ ["announcementSection",isOwner||hasPermission("manage_announcements")],
+ ["moderationSection",isOwner||hasPermission("view_logs")||hasPermission("manage_messages")||hasPermission("ban_users")]
  ];
-
  sections.forEach(([id,show])=>$(id).classList.toggle("hidden",!show));
 }
-
 async function loadRoles(){
  const {data,error}=await db.from("rocco_roles").select("*").order("name");
-
- if(error){
-  $("rolesList").textContent="خطا: "+error.message;
-  return;
- }
-
+ if(error){$("rolesList").textContent="خطا: "+error.message;return}
  roles=data||[];
-
  $("rolesList").innerHTML=roles.map(r=>`
-  <div class="list-item">
-   <span>
-    <b style="color:${esc(r.color||"#b79aff")}">${esc(r.name)}</b>
-    <div class="muted small">${(r.permissions||[]).length} مجوز</div>
-   </span>
-   ${isOwner||hasPermission("edit_roles")?
-    `<button class="danger" onclick="removeRole('${r.id}')">حذف</button>`:""}
-  </div>
- `).join("")||'<div class="muted">رولی ثبت نشده.</div>';
-
- $("assignRole").innerHTML=roles.map(r=>
-  `<option value="${r.id}">${esc(r.name)}</option>`
- ).join("");
+  <div class="list-item"><span><b style="color:${esc(r.color||"#b79aff")}">${esc(r.name)}</b><div class="muted small">${(r.permissions||[]).length} مجوز</div></span>
+  ${isOwner||hasPermission("edit_roles")?`<button class="danger" onclick="removeRole('${r.id}')">حذف</button>`:""}</div>`).join("")||'<div class="muted">رولی ثبت نشده.</div>';
+ $("assignRole").innerHTML=roles.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
 }
-
 async function saveRole(){
- if(!(isOwner||hasPermission("create_roles")))
-  return toast("اجازه ساخت رول نداری.");
-
- const name=$("roleName").value.trim();
- if(!name)return toast("نام رول را وارد کن.");
-
- const {error}=await db.from("rocco_roles").insert({
-  name,
-  color:$("roleColor").value,
-  permissions:checkedPermissions("rolePermissionGrid")
- });
-
+ if(!(isOwner||hasPermission("create_roles")))return toast("اجازه ساخت رول نداری.");
+ const name=$("roleName").value.trim();if(!name)return toast("نام رول را وارد کن.");
+ const {error}=await db.from("rocco_roles").insert({name,color:$("roleColor").value,permissions:checkedPermissions("rolePermissionGrid")});
  if(error)return toast("خطای ذخیره رول: "+error.message);
-
- $("roleName").value="";
- await loadRoles();
- toast("رول ساخته شد.");
+ $("roleName").value="";await loadRoles();toast("رول ساخته شد.");
 }
-
 async function removeRole(id){
- if(!(isOwner||hasPermission("edit_roles")))
-  return toast("اجازه حذف رول نداری.");
-
+ if(!(isOwner||hasPermission("edit_roles")))return toast("اجازه حذف رول نداری.");
  if(!confirm("این رول حذف شود؟"))return;
-
  const {error}=await db.from("rocco_roles").delete().eq("id",id);
-
  if(error)return toast("خطای حذف رول: "+error.message);
-
- await loadRoles();
- toast("رول حذف شد.");
+ await loadRoles();toast("رول حذف شد.");
 }
-
 async function loadMembers(){
  const {data,error}=await db.rpc("get_rocco_registered_users");
-
- if(error){
-  $("membersList").textContent="خطای دریافت اعضا: "+error.message;
-  return;
- }
-
- members=(data||[])
-  .map(u=>({user_id:u.user_id||u.id,email:u.email||u.username||"عضو"}))
-  .filter(u=>u.user_id);
-
- $("assignMember").innerHTML=members.map(u=>
-  `<option value="${u.user_id}">${esc(u.email)}</option>`
- ).join("");
-
- $("moderationMember").innerHTML=members.map(u=>
-  `<option value="${u.user_id}">${esc(u.email)}</option>`
- ).join("");
-
+ if(error){$("membersList").textContent="خطای دریافت اعضا: "+error.message;return}
+ members=(data||[]).map(u=>({user_id:u.user_id||u.id,email:u.email||u.username||"عضو"})).filter(u=>u.user_id);
+ $("assignMember").innerHTML=members.map(u=>`<option value="${u.user_id}">${esc(u.email)}</option>`).join("");
+ $("moderationMember").innerHTML=members.map(u=>`<option value="${u.user_id}">${esc(u.email)}</option>`).join("");
  renderMembers();
-
  const {data:assignments,error:assignError}=await db.rpc("get_rocco_role_assignments");
-
- $("assignmentsList").innerHTML=assignError?
-  `<div class="muted">${esc(assignError.message)}</div>`:
-  (assignments||[]).map(a=>`
-   <div class="list-item">
-    <span>${esc(a.email||a.username||a.user_id||"عضو")}</span>
-    <span class="tag">${esc(a.role_name||a.name||"بدون رول")}</span>
-   </div>
-  `).join("");
+ $("assignmentsList").innerHTML=assignError?`<div class="muted">${esc(assignError.message)}</div>`:(assignments||[]).map(a=>`
+  <div class="list-item"><span>${esc(a.email||a.username||a.user_id||"عضو")}</span><span class="tag">${esc(a.role_name||a.name||"بدون رول")}</span></div>`).join("");
 }
-
 function renderMembers(){
  const q=$("memberSearch").value.trim().toLowerCase();
-
- const filtered=members.filter(m=>
-  (m.email+" "+m.user_id).toLowerCase().includes(q)
- );
-
+ const filtered=members.filter(m=>(m.email+" "+m.user_id).toLowerCase().includes(q));
  $("membersList").innerHTML=filtered.map(m=>`
-  <div class="list-item">
-   <div>
-    <div>${esc(m.email)}</div>
-    <div class="muted small">${esc(m.user_id.slice(0,12))}…</div>
-   </div>
-   <button class="secondary" onclick="editMemberPermissions('${m.user_id}','${esc(m.email)}')">دسترسی</button>
-  </div>
- `).join("")||'<div class="muted">عضوی پیدا نشد.</div>';
+  <div class="list-item"><div><div>${esc(m.email)}</div><div class="muted small">${esc(m.user_id.slice(0,12))}…</div></div>
+  <button class="secondary" onclick="editMemberPermissions('${m.user_id}','${esc(m.email)}')">دسترسی</button></div>`).join("")||'<div class="muted">عضوی پیدا نشد.</div>';
 }
-
 async function assignRoleToMember(){
- if(!(isOwner||hasPermission("assign_roles")))
-  return toast("اجازه دادن رول نداری.");
-
- const userId=$("assignMember").value;
- const roleId=$("assignRole").value;
-
+ if(!(isOwner||hasPermission("assign_roles")))return toast("اجازه دادن رول نداری.");
+ const userId=$("assignMember").value,roleId=$("assignRole").value;
  if(!userId||!roleId)return toast("عضو و رول را انتخاب کن.");
-
- const {error}=await db.rpc("assign_rocco_role_by_user_id",{
-  p_user_id:userId,
-  p_role_id:roleId
- });
-
+ const {error}=await db.rpc("assign_rocco_role_by_user_id",{p_user_id:userId,p_role_id:roleId});
  if(error)return toast("خطای ثبت رول: "+error.message);
-
- await loadMembers();
- toast("رول ثبت شد.");
+ await loadMembers();toast("رول ثبت شد.");
 }
-
 async function editMemberPermissions(userId,label){
- if(!isOwner)
-  return toast("فقط Owner می‌تواند دسترسی اختصاصی اعضا را تغییر دهد.");
-
- editingPermissionUserId=userId;
-
- $("permissionMemberLabel").textContent=label+" · "+userId;
-
- const {data,error}=await db.from("rocco_member_permissions")
-  .select("permissions")
-  .eq("user_id",userId)
-  .maybeSingle();
-
+ if(!isOwner)return toast("فقط Owner می‌تواند دسترسی اختصاصی اعضا را تغییر دهد.");
+ editingPermissionUserId=userId;$("permissionMemberLabel").textContent=label+" · "+userId;
+ const {data,error}=await db.from("rocco_member_permissions").select("permissions").eq("user_id",userId).maybeSingle();
  if(error)return toast("خطای دریافت دسترسی‌ها: "+error.message);
-
  permissionChecks("memberPermissionGrid",data?.permissions||[]);
  $("permissionModal").classList.remove("hidden");
 }
-
 async function saveMemberPermissions(){
- if(!isOwner||!editingPermissionUserId)
-  return toast("فقط Owner می‌تواند دسترسی‌ها را ذخیره کند.");
-
+ if(!isOwner||!editingPermissionUserId)return toast("فقط Owner می‌تواند دسترسی‌ها را ذخیره کند.");
  const permissions=checkedPermissions("memberPermissionGrid");
-
- const {error}=await db.from("rocco_member_permissions").upsert({
-  user_id:editingPermissionUserId,
-  permissions,
-  updated_at:new Date().toISOString()
- },{onConflict:"user_id"});
-
+ const {error}=await db.from("rocco_member_permissions").upsert({user_id:editingPermissionUserId,permissions,updated_at:new Date().toISOString()},{onConflict:"user_id"});
  if(error)return toast("خطای ذخیره دسترسی‌ها: "+error.message);
-
- closeModal("permissionModal");
- editingPermissionUserId=null;
- toast("دسترسی‌های عضو ذخیره شد.");
+ closeModal("permissionModal");editingPermissionUserId=null;toast("دسترسی‌های عضو ذخیره شد.");
 }
 
-/* کانال ها */
-
+/* کانال‌ها */
 async function createChannel(){
- if(!(isOwner||hasPermission("create_text")))
-  return toast("اجازه ساخت کانال متنی نداری.");
-
- const name=$("newChannelName").value.trim().toLowerCase()
-  .replace(/[^a-z0-9_-]/g,"");
-
+ if(!(isOwner||hasPermission("create_text")))return toast("اجازه ساخت کانال متنی نداری.");
+ const name=$("newChannelName").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
  const title=$("newChannelTitle").value.trim();
-
  if(!name||!title)return toast("شناسه و عنوان را وارد کن.");
-
- const {error}=await db.from("rocco_channels").insert({
-  name,title,type:"text",restricted_sending:false,allowed_user_ids:[]
- });
-
+ const {error}=await db.from("rocco_channels").insert({name,title,type:"text",restricted_sending:false,allowed_user_ids:[]});
  if(error)return toast("خطای ساخت کانال: "+error.message);
-
- $("newChannelName").value="";
- $("newChannelTitle").value="";
-
- await loadChannels();
- await loadAdminChannels();
-
- toast("کانال ساخته شد.");
+ $("newChannelName").value="";$("newChannelTitle").value="";
+ await loadChannels();await loadAdminChannels();toast("کانال ساخته شد.");
 }
-
 async function loadAdminChannels(){
- const {data,error}=await db.from("rocco_channels")
-  .select("*").order("created_at",{ascending:true});
-
- if(error){
-  $("adminChannelsList").textContent=error.message;
-  return;
- }
-
+ const {data,error}=await db.from("rocco_channels").select("*").order("created_at",{ascending:true});
+ if(error){$("adminChannelsList").textContent=error.message;return}
  $("adminChannelsList").innerHTML=(data||[]).map(c=>`
-  <div class="list-item">
-   <span># ${esc(c.title||c.name)}</span>
-   ${isOwner||hasPermission(c.type==="voice"?"delete_voice":"delete_text")?
-    `<button class="danger" onclick="deleteChannel('${c.id}')">حذف</button>`:""}
-  </div>
- `).join("")||'<div class="muted">کانالی وجود ندارد.</div>';
+  <div class="list-item"><span># ${esc(c.title||c.name)}</span>
+  ${isOwner||hasPermission(c.type==="voice"?"delete_voice":"delete_text")?`<button class="danger" onclick="deleteChannel('${c.id}')">حذف</button>`:""}</div>`).join("")||'<div class="muted">کانالی وجود ندارد.</div>';
 }
-
 async function deleteChannel(id){
  const channel=channels.find(c=>String(c.id)===String(id));
  const permission=channel?.type==="voice"?"delete_voice":"delete_text";
-
- if(!(isOwner||hasPermission(permission)))
-  return toast("اجازه حذف این کانال را نداری.");
-
+ if(!(isOwner||hasPermission(permission)))return toast("اجازه حذف این کانال را نداری.");
  if(!confirm("کانال حذف شود؟"))return;
-
  const {error}=await db.from("rocco_channels").delete().eq("id",id);
-
  if(error)return toast("خطای حذف کانال: "+error.message);
-
- activeChannel=null;
- await loadChannels();
- await loadAdminChannels();
-
- toast("کانال حذف شد.");
+ activeChannel=null;await loadChannels();await loadAdminChannels();toast("کانال حذف شد.");
 }
 
-/* سوابق مدیریتی */
-
+/* سوابق مدیریت */
 async function saveModeration(){
- const action=$("moderationAction").value;
- const target=$("moderationMember").value;
- const reason=$("moderationReason").value.trim();
-
+ const action=$("moderationAction").value,target=$("moderationMember").value,reason=$("moderationReason").value.trim();
  if(!target||!reason)return toast("عضو و دلیل را وارد کن.");
-
- const required=action==="ban"?"ban_users":
-  action==="mute"?"kick_users":"manage_messages";
-
- if(!hasPermission(required))
-  return toast("اجازه انجام این عملیات را نداری.");
-
- const {error}=await db.from("rocco_moderation").insert({
-  actor_id:currentUser.id,
-  target_id:target,
-  action,
-  reason
- });
-
+ const required=action==="ban"?"ban_users":action==="mute"?"kick_users":"manage_messages";
+ if(!hasPermission(required))return toast("اجازه انجام این عملیات را نداری.");
+ const {error}=await db.from("rocco_moderation").insert({actor_id:currentUser.id,target_id:target,action,reason});
  if(error)return toast("خطای ثبت سابقه: "+error.message);
-
- $("moderationReason").value="";
- await loadModeration();
-
- toast("سابقه مدیریتی ثبت شد.");
+ $("moderationReason").value="";await loadModeration();toast("سابقه مدیریتی ثبت شد.");
 }
-
 async function loadModeration(){
  if(!(isOwner||hasPermission("view_logs")))return;
-
- const {data,error}=await db.from("rocco_moderation")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(30);
-
- if(error){
-  $("moderationList").textContent="خطا: "+error.message;
-  return;
- }
-
+ const {data,error}=await db.from("rocco_moderation").select("*").order("created_at",{ascending:false}).limit(30);
+ if(error){$("moderationList").textContent="خطا: "+error.message;return}
  $("moderationList").innerHTML=(data||[]).map(x=>`
-  <div class="list-item">
-   <div>
-    <strong>${esc(x.action)}</strong>
-    <div class="muted">${esc(x.reason||"بدون دلیل")}</div>
-    <div class="muted small">${new Date(x.created_at).toLocaleString("fa-IR")}</div>
-   </div>
-   <span class="tag">${esc(String(x.target_id).slice(0,8))}</span>
-  </div>
- `).join("")||'<div class="muted">سابقه‌ای ثبت نشده است.</div>';
+  <div class="list-item"><div><strong>${esc(x.action)}</strong><div class="muted">${esc(x.reason||"بدون دلیل")}</div>
+  <div class="muted small">${new Date(x.created_at).toLocaleString("fa-IR")}</div></div>
+  <span class="tag">${esc(String(x.target_id).slice(0,8))}</span></div>`).join("")||'<div class="muted">سابقه‌ای ثبت نشده است.</div>';
 }
-
-/* شروع */
 
 db.auth.onAuthStateChange((_event,session)=>{
  if(session?.user&&!currentUser)boot();
 });
-
 (async()=>{
  permissionChecks("rolePermissionGrid");
-
  const {data:{session}}=await db.auth.getSession();
-
  if(session)await boot();
 })();
 </script>
